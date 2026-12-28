@@ -6,6 +6,43 @@ Kiosk-Browser für Android-Tablets (ab Android 6) mit Bewegungserkennung über d
 
 Die eingestellte Ecke (ab Werk unten rechts) 5-mal innerhalb von 3 Sekunden antippen. Alternativ 5-mal schnell „Zurück“ drücken oder die Benachrichtigung „Wandblick läuft“ antippen. Die Ecke lässt sich unter Einstellungen > Kiosk-Modus ändern.
 
+## Home Assistant
+
+Wandblick meldet sich direkt bei Home Assistant an, ohne MQTT und ohne Zusatz-Integration (genutzt wird das eingebaute `mobile_app`).
+
+1. In Home Assistant auf den eigenen Namen tippen, dann Sicherheit > Langlebige Zugriffstoken > Token erstellen. Am einfachsten direkt auf dem Tablet, dann lässt es sich kopieren.
+2. In Wandblick unter Einstellungen > Home Assistant einschalten und das Token einfügen. Die Adresse ist nur nötig, wenn die Startseite nicht Home Assistant ist.
+3. Unter Einrichtung die Akku-Optimierung ausnehmen, sonst kann Android das Senden im Akkubetrieb anhalten.
+
+Danach gibt es ein Gerät „Wandblick“ mit Akkustand, Lädt, Bewegung und Display. Änderungen kommen nach wenigen Sekunden an, ein Lebenszeichen alle fünf Minuten. Bewegung ist unbekannt, solange die Kamera nicht läuft (z. B. in der Nachtruhe).
+
+Steckdose zum Laden schalten (30 bis 80 %). Meldet sich das Tablet 20 Minuten nicht, geht sie zur Sicherheit an:
+
+```yaml
+alias: Wandtablet laden
+triggers:
+  - trigger: state
+    entity_id: sensor.wandblick_akkustand
+  - trigger: time_pattern
+    minutes: "/5"
+actions:
+  - variables:
+      akku: "{{ states('sensor.wandblick_akkustand') | int(0) }}"
+      still: "{{ now() - states.sensor.wandblick_akkustand.last_reported > timedelta(minutes=20) }}"
+  - choose:
+      - conditions: "{{ still or akku < 30 }}"
+        sequence:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.steckdose_tablet
+      - conditions: "{{ akku > 80 }}"
+        sequence:
+          - action: switch.turn_off
+            target:
+              entity_id: switch.steckdose_tablet
+mode: single
+```
+
 ## Bauen
 
 Benötigt JDK, zip, python3 und das Android SDK (`ANDROID_HOME`):
@@ -44,6 +81,7 @@ Aufheben: Einstellungen > Einrichtung > Display abschalten.
 | `MotionService` | Vordergrunddienst: Kamera, Aufwecken, Ende der Nachtruhe |
 | `MotionDetector` | Bildvergleich (reines Java, Test in `test/`) |
 | `Updater`, `UpdateInfo` | Updates suchen, prüfen und installieren |
+| `HaReporter`, `HaClient` | Sensoren an Home Assistant melden (Test in `test/HaTest.java`) |
 | `SettingsActivity`, `res/xml/page_*.xml` | Einstellungen und Standardwerte |
 
 `targetSdkVersion` ist 35. Seit Android 14 darf der Kamera-Dienst nur starten, während die App sichtbar ist. Deshalb startet `MainActivity` ihn, nicht der `BootReceiver`.

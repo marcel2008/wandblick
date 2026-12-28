@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="media.btgn.wandblick"
-    android:versionCode="5"
-    android:versionName="1.2.1">
+    android:versionCode="6"
+    android:versionName="1.3.0">
 
     <!-- 36 would force content below the system bars; see values-v35. -->
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35" />
@@ -70,14 +70,14 @@
             android:exported="false"
             android:label="@string/settings_title" />
 
-        <!-- camera: motion detection; specialUse: quiet hours without a camera -->
+        <!-- camera: motion detection; specialUse: quiet hours and Home Assistant without a camera -->
         <service
             android:name=".MotionService"
             android:exported="false"
             android:foregroundServiceType="camera|specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Ends the quiet hours of a wall-mounted kiosk display on time" />
+                android:value="Ends the quiet hours of a wall-mounted kiosk display on time and reports its state to the local home automation" />
         </service>
 
         <receiver android:name=".BootReceiver" android:exported="true">

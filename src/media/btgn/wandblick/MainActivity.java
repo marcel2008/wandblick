@@ -150,6 +150,7 @@ public class MainActivity extends Activity {
         }
         hideBars();
         showUpdateHint();
+        MotionService.cameraPaused = false;
         MotionService.sync(this);
         // The dialog belongs to another app and would be blocked while pinned; onResume runs again after it.
         if (!askForPermissions()) updateLockTask();
@@ -209,7 +210,10 @@ public class MainActivity extends Activity {
         super.onStop();
         PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
         // Do not watch the camera while another app is in use.
-        if (leaving && power.isInteractive()) stopService(new Intent(this, MotionService.class));
+        if (leaving && power.isInteractive()) {
+            MotionService.cameraPaused = true;
+            if (!HaReporter.enabled(this)) stopService(new Intent(this, MotionService.class));
+        }
     }
 
     @Override
@@ -478,6 +482,10 @@ public class MainActivity extends Activity {
     void onMotion() {
         noteActivity();
         if (covered) uncover();
+    }
+
+    boolean isCovered() {
+        return covered;
     }
 
     void showMotionValue(float score, float threshold, boolean motion) {

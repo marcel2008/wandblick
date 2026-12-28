@@ -39,7 +39,11 @@ public class MotionService extends Service {
     private static final long CAMERA_RETRY_MS = 10000;
     private static final long CAMERA_STALL_MS = 15000;
 
+    private static final long MOTION_HOLD_MS = 30000;
+
     static volatile String status = "Kamera nicht aktiv";
+    /** Set while another app is in use; the service itself may still be needed for Home Assistant. */
+    static volatile boolean cameraPaused;
     /** What the camera did while the display was last off; shown in the settings. */
     static volatile String offReport = "";
 
@@ -51,6 +55,8 @@ public class MotionService extends Service {
     private PowerManager.WakeLock cpuLock;
     private boolean wasQuiet;
     private boolean cameraForeground;
+    private HaReporter reporter;
+    private long motionUntil;
 
     // Camera thread only
     private Camera camera;
@@ -70,7 +76,7 @@ public class MotionService extends Service {
     private volatile long ignoreUntil;
 
     static boolean isNeeded(Context c) {
-        return motionEnabled(c) || Prefs.flag(c, "quiet_on");
+        return motionEnabled(c) || Prefs.flag(c, "quiet_on") || HaReporter.enabled(c);
     }
 
     static boolean motionEnabled(Context c) {
@@ -125,9 +131,16 @@ public class MotionService extends Service {
             if (!cameraForeground && motionEnabled(MotionService.this) && power.isInteractive()) enterForeground();
             updateCamera(quiet);
             cameraHandler.post(stallCheck);
+            report();
             main.postDelayed(this, 5000);
         }
     };
+
+    private void report() {
+        MainActivity activity = MainActivity.instance;
+        boolean display = power.isInteractive() && (activity == null || !activity.isCovered());
+        reporter.report(cameraWanted ? SystemClock.elapsedRealtime() < motionUntil : null, display);
+    }
 
     /** Some devices stop delivering frames when the display goes off, without reporting an error. */
     private final Runnable stallCheck = new Runnable() {
@@ -157,6 +170,7 @@ public class MotionService extends Service {
         power = (PowerManager) getSystemService(POWER_SERVICE);
         cpuLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wandblick:motion");
         cpuLock.acquire();
+        reporter = new HaReporter(this);
         cameraThread = new HandlerThread("camera");
         cameraThread.start();
         cameraHandler = new Handler(cameraThread.getLooper());
@@ -202,6 +216,7 @@ public class MotionService extends Service {
         facing = Prefs.text(this, "motion_camera");
         frameInterval = 1000 / Prefs.number(this, "motion_fps", 1, 10);
         debug = Prefs.flag(this, "motion_debug");
+        reporter.refresh();
         main.removeCallbacks(tick);
         tick.run();
         return START_STICKY;
@@ -220,6 +235,7 @@ public class MotionService extends Service {
             }
         });
         cameraThread.quitSafely();
+        reporter.stop();
         if (cpuLock.isHeld()) cpuLock.release();
         super.onDestroy();
     }
@@ -230,7 +246,7 @@ public class MotionService extends Service {
     }
 
     private void updateCamera(boolean quiet) {
-        boolean wanted = motionEnabled(this) && !quiet;
+        boolean wanted = motionEnabled(this) && !quiet && !cameraPaused;
         if (wanted == cameraWanted && facing.equals(openFacing)) return;
         cameraWanted = wanted;
         cameraHandler.post(cameraSync);
@@ -351,6 +367,8 @@ public class MotionService extends Service {
                 MainActivity activity = MainActivity.instance;
                 if (activity != null && debug) activity.showMotionValue(score, threshold, motion);
                 if (!motion || Prefs.isQuiet(MotionService.this)) return;
+                motionUntil = SystemClock.elapsedRealtime() + MOTION_HOLD_MS;
+                report();
                 if (!power.isInteractive()) wake();
                 else if (activity != null) activity.onMotion();
             }

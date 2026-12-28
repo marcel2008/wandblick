@@ -18,7 +18,7 @@ import java.util.Locale;
 
 public class App extends Application {
     static final int[] PAGES = {R.xml.page_web, R.xml.page_reload, R.xml.page_display,
-            R.xml.page_motion, R.xml.page_kiosk, R.xml.page_update};
+            R.xml.page_motion, R.xml.page_kiosk, R.xml.page_ha, R.xml.page_update};
 
     /** Default update address up to 1.1.0. */
     private static final String OLD_UPDATE_URL = "https://github.com/btgn-media/wandblick/releases/latest/download/";

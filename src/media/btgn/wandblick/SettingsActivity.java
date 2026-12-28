@@ -13,6 +13,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.preference.EditTextPreference;
 import android.preference.ListPreference;
@@ -68,6 +70,7 @@ public class SettingsActivity extends PreferenceActivity {
                 case "display": addPreferencesFromResource(R.xml.page_display); break;
                 case "motion": addPreferencesFromResource(R.xml.page_motion); break;
                 case "kiosk": addPreferencesFromResource(R.xml.page_kiosk); break;
+                case "ha": addPreferencesFromResource(R.xml.page_ha); break;
                 case "update": addPreferencesFromResource(R.xml.page_update); updateClicks(); break;
                 default: addPreferencesFromResource(R.xml.page_setup); setupClicks();
             }
@@ -80,10 +83,26 @@ public class SettingsActivity extends PreferenceActivity {
             getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(this);
             if ("setup".equals(page)) refreshSetup();
             if ("update".equals(page)) refreshUpdate();
+            if ("ha".equals(page)) haRefresh.run();
         }
+
+        private final Handler handler = new Handler(Looper.getMainLooper());
+        private final Runnable haRefresh = new Runnable() {
+            @Override
+            public void run() {
+                Context c = getActivity();
+                if (c == null) return;
+                findPreference("ha_status").setSummary(!Prefs.flag(c, "ha_on") ? "Ausgeschaltet"
+                        : HaReporter.base(c).isEmpty() ? "Adresse fehlt"
+                        : Prefs.text(c, "ha_token").isEmpty() ? "Zugriffstoken fehlt"
+                        : HaReporter.status);
+                handler.postDelayed(this, 1000);
+            }
+        };
 
         @Override
         public void onPause() {
+            handler.removeCallbacks(haRefresh);
             getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(this);
             super.onPause();
         }
@@ -132,7 +151,7 @@ public class SettingsActivity extends PreferenceActivity {
                 toast("Bitte eine Uhrzeit wie 22:30 eingeben");
                 return false;
             }
-            if (("start_url".equals(key) || "update_url".equals(key)) && !text.isEmpty() && Prefs.host(Prefs.normalizeUrl(text)).isEmpty()) {
+            if (("start_url".equals(key) || "update_url".equals(key) || "ha_url".equals(key)) && !text.isEmpty() && Prefs.host(Prefs.normalizeUrl(text)).isEmpty()) {
                 toast("Diese Adresse ist ungültig");
                 return false;
             }
@@ -147,6 +166,9 @@ public class SettingsActivity extends PreferenceActivity {
             if ("update_url".equals(key)) {
                 Updater.available = null;
                 prefs.edit().remove("update_next").apply();
+            } else if (key.startsWith("ha_")) {
+                HaReporter.status = "Verbindung wird aufgebaut …";
+                MotionService.sync(getActivity());
             } else if (!"update_auto".equals(key)) {
                 MainActivity.settingsChanged = true;
             }

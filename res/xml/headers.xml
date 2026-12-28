@@ -6,5 +6,6 @@
     <header android:fragment="media.btgn.wandblick.SettingsActivity$Page" android:title="Display" android:summary="Abschaltzeit, Helligkeit, Nachtruhe"><extra android:name="page" android:value="display" /></header>
     <header android:fragment="media.btgn.wandblick.SettingsActivity$Page" android:title="Bewegungserkennung" android:summary="Kamera und Empfindlichkeit"><extra android:name="page" android:value="motion" /></header>
     <header android:fragment="media.btgn.wandblick.SettingsActivity$Page" android:title="Kiosk-Modus" android:summary="PIN, Autostart, Sperren. Menü öffnen: Ecke 5-mal antippen"><extra android:name="page" android:value="kiosk" /></header>
+    <header android:fragment="media.btgn.wandblick.SettingsActivity$Page" android:title="Home Assistant" android:summary="Akkustand, Laden, Bewegung und Display melden"><extra android:name="page" android:value="ha" /></header>
     <header android:fragment="media.btgn.wandblick.SettingsActivity$Page" android:title="Updates" android:summary="Neue Versionen der App"><extra android:name="page" android:value="update" /></header>
 </preference-headers>
