@@ -15,6 +15,8 @@
     <string name="pref_fullscreen_hint">Status- und Navigationsleiste ausblenden</string>
     <string name="pref_brightness">Helligkeit in Prozent</string>
     <string name="pref_brightness_hint">0 = Systemeinstellung</string>
+    <string name="pref_theme">Farbschema</string>
+    <string name="pref_theme_hint">Gilt auch für Webseiten, die einen dunklen Modus anbieten</string>
     <string name="pref_orientation">Ausrichtung</string>
     <string name="pref_ha_on">Mit Home Assistant verbinden</string>
     <string name="pref_ha_on_hint">Meldet Akkustand, Laden, Bewegung und Display und nimmt Befehle an. Kein MQTT nötig</string>
@@ -214,6 +216,7 @@
     <string name="setting_missing">Diese Einstellung gibt es auf dem Gerät nicht</string>
     <string name="permission_missing">Berechtigung fehlt. Sie lässt sich unter „App-Info öffnen“ erteilen</string>
     <string-array name="off_mode_names"><item>Display ganz ausschalten</item><item>Schwarzes Bild, gedimmt</item><item>Uhr, gedimmt</item></string-array>
+    <string-array name="theme_names"><item>Wie das System</item><item>Hell</item><item>Dunkel</item></string-array>
     <string-array name="orientation_names"><item>Automatisch</item><item>Querformat</item><item>Hochformat</item></string-array>
     <string-array name="level_names"><item>Sehr gering</item><item>Gering</item><item>Mittel</item><item>Hoch</item><item>Sehr hoch</item></string-array>
     <string-array name="camera_names"><item>Frontkamera</item><item>Rückkamera</item></string-array>

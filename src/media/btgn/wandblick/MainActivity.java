@@ -93,6 +93,8 @@ public class MainActivity extends Activity {
     private boolean covered;
     private boolean swallowTouch;
     private boolean pageFailed;
+    private boolean dark;
+    private boolean themeRestart;
     private boolean networkLost;
     private boolean idleReloadDone;
     private boolean settingsShownOnce;
@@ -110,18 +112,52 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle state) {
+        dark = Prefs.isDark(this);
+        setTheme(dark ? R.style.KioskThemeDark : R.style.KioskTheme);
         super.onCreate(state);
         instance = this;
+        boolean restarted = state != null && state.getBoolean("theme_restart");
+        if (restarted) {
+            permissionsAsked = state.getBoolean("permissions_asked");
+            settingsShownOnce = state.getBoolean("settings_shown");
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
         buildViews();
         if (Prefs.flag(this, "clear_cache")) web.clearCache(true);
         applySettings();
-        loadStart();
+        String page = restarted ? state.getString("page") : null;
+        if (page == null) {
+            loadStart();
+        } else {
+            loadedStartUrl = Prefs.startUrl(this);
+            lastReload = SystemClock.elapsedRealtime();
+            web.loadUrl(page);
+        }
         watchNetwork();
         settingsChanged = false;
-        if (getIntent().getBooleanExtra(EXTRA_MENU, false)) postMenu();
+        if (!restarted && getIntent().getBooleanExtra(EXTRA_MENU, false)) postMenu();
+    }
+
+    /** A new theme only takes effect in a new activity; the page then learns about it as well. */
+    private void restartForTheme() {
+        themeRestart = true;
+        recreate();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        if (!themeRestart) return;
+        state.putBoolean("theme_restart", true);
+        state.putBoolean("permissions_asked", permissionsAsked);
+        state.putBoolean("settings_shown", settingsShownOnce);
+        String page = web.getUrl();
+        // After a change in the settings the start page may be a different one.
+        if (!settingsChanged && !pageFailed && page != null && page.matches("(?i)https?://.*")) {
+            state.putString("page", page);
+        }
     }
 
     @Override
@@ -138,6 +174,10 @@ public class MainActivity extends Activity {
         noteActivity();
         web.onResume();
         if (settingsChanged) {
+            if (dark != Prefs.isDark(this)) {
+                restartForTheme();
+                return;
+            }
             settingsChanged = false;
             applySettings();
             if (loadedStartUrl.equals(Prefs.startUrl(this))) web.reload();
@@ -253,7 +293,8 @@ public class MainActivity extends Activity {
         root.addView(web, fill());
 
         message = label(18, Gravity.CENTER);
-        message.setBackgroundColor(0xFF111827);
+        message.setTextColor(dark ? Color.WHITE : 0xFF111827);
+        message.setBackgroundColor(dark ? 0xFF111827 : 0xFFF3F4F6);
         int pad = dp(32);
         message.setPadding(pad, pad, pad, pad);
         message.setVisibility(View.GONE);
@@ -423,6 +464,11 @@ public class MainActivity extends Activity {
             long now = SystemClock.elapsedRealtime();
             long idle = now - lastActivity;
             boolean dialogOpen = menu != null && menu.isShowing();
+            // The system may switch at sunset; wait until nobody is disturbed by it.
+            if (!covered && !dialogOpen && dark != Prefs.isDark(MainActivity.this)) {
+                restartForTheme();
+                return;
+            }
 
             int offAfter = Prefs.number(MainActivity.this, "off_seconds", 0, 86400);
             if (Prefs.isQuiet(MainActivity.this)) offAfter = offAfter == 0 ? 30 : Math.min(offAfter, 30);

@@ -31,10 +31,21 @@ import java.util.List;
 
 @SuppressWarnings("deprecation") // Framework preferences keep the app free of external libraries.
 public class SettingsActivity extends PreferenceActivity {
+    private boolean dark;
+
     @Override
     protected void onCreate(Bundle state) {
+        dark = Prefs.isDark(this);
+        setTheme(dark ? R.style.SettingsThemeDark : R.style.SettingsTheme);
         super.onCreate(state);
         if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
+    }
+
+    /** On small screens every page is its own activity, so the ones below have to follow as well. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (dark != Prefs.isDark(this)) recreate();
     }
 
     @Override
@@ -176,7 +187,9 @@ public class SettingsActivity extends PreferenceActivity {
             if (item instanceof EditTextPreference || item instanceof ListPreference) showValue(item);
             Context c = getActivity();
             if (c == null) return;
-            if ("home_app".equals(key)) {
+            if ("theme".equals(key)) {
+                getActivity().recreate();
+            } else if ("home_app".equals(key)) {
                 c.getPackageManager().setComponentEnabledSetting(
                         new ComponentName(c, "media.btgn.wandblick.HomeAlias"),
                         prefs.getBoolean(key, false) ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED

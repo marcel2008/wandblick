@@ -2,6 +2,7 @@ package media.btgn.wandblick;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.preference.PreferenceManager;
 
@@ -65,6 +66,15 @@ final class Prefs {
             if (host.equals(allowed) || host.endsWith("." + allowed)) return true;
         }
         return false;
+    }
+
+    /** The WebView tells websites light or dark according to the theme of its activity. */
+    static boolean isDark(Context c) {
+        String theme = text(c, "theme");
+        if ("dark".equals(theme)) return true;
+        if ("light".equals(theme)) return false;
+        return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
     }
 
     static boolean isQuiet(Context c) {

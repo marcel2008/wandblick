@@ -5,6 +5,7 @@
 Freier Kiosk-Browser für Wandtablets mit Android (ab Android 6), gedacht vor allem für Home Assistant. Das Display geht aus, wenn niemand da ist, und bei Bewegung vor der Kamera wieder an.
 
 - Vollbild-Browser mit automatischem Neuladen, PIN und Autostart
+- Hell, dunkel oder wie das System, auch für Webseiten mit dunklem Modus
 - Display ein und aus per Bewegungserkennung, Nachtruhe, Uhr
 - Home Assistant ohne MQTT: Akkustand, Laden, Bewegung und Display als Sensoren, dazu Befehle ans Tablet
 - Updates direkt aus diesem Repository

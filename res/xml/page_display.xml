@@ -11,6 +11,7 @@
         <CheckBoxPreference android:key="quiet_wake" android:title="@string/pref_quiet_wake" android:defaultValue="true" android:dependency="quiet_on" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/group_display3">
+        <ListPreference android:key="theme" android:title="@string/pref_theme" android:summary="@string/pref_theme_hint" android:entries="@array/theme_names" android:entryValues="@array/theme_values" android:defaultValue="system" />
         <CheckBoxPreference android:key="fullscreen" android:title="@string/pref_fullscreen" android:summary="@string/pref_fullscreen_hint" android:defaultValue="true" />
         <EditTextPreference android:key="brightness" android:title="@string/pref_brightness" android:inputType="number" android:defaultValue="0" android:summary="@string/pref_brightness_hint" />
         <ListPreference android:key="orientation" android:title="@string/pref_orientation" android:entries="@array/orientation_names" android:entryValues="@array/orientation_values" android:defaultValue="auto" />

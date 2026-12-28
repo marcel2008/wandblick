@@ -5,6 +5,7 @@
 Free kiosk browser for wall-mounted Android tablets (Android 6 and later), made mainly for Home Assistant. The display switches off when nobody is there and back on when something moves in front of the camera.
 
 - Full-screen browser with automatic reload, PIN and autostart
+- Light, dark or same as the system, also for websites with a dark mode
 - Display on and off by motion detection, quiet hours, clock
 - Home Assistant without MQTT: battery, charging, motion and display as sensors, plus commands to the tablet
 - Updates straight from this repository

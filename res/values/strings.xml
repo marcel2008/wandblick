@@ -15,6 +15,8 @@
     <string name="pref_fullscreen_hint">Hide the status and navigation bars</string>
     <string name="pref_brightness">Brightness in percent</string>
     <string name="pref_brightness_hint">0 = system setting</string>
+    <string name="pref_theme">Theme</string>
+    <string name="pref_theme_hint">Also applies to websites that support a dark mode</string>
     <string name="pref_orientation">Orientation</string>
     <string name="pref_ha_on">Connect to Home Assistant</string>
     <string name="pref_ha_on_hint">Reports battery, charging, motion and display, and accepts commands. No MQTT needed</string>
@@ -214,6 +216,7 @@
     <string name="setting_missing">This device does not have this setting</string>
     <string name="permission_missing">Permission missing. You can grant it under “Open app info”</string>
     <string-array name="off_mode_names"><item>Switch display off completely</item><item>Black picture, dimmed</item><item>Clock, dimmed</item></string-array>
+    <string-array name="theme_names"><item>Same as system</item><item>Light</item><item>Dark</item></string-array>
     <string-array name="orientation_names"><item>Automatic</item><item>Landscape</item><item>Portrait</item></string-array>
     <string-array name="level_names"><item>Very low</item><item>Low</item><item>Medium</item><item>High</item><item>Very high</item></string-array>
     <string-array name="camera_names"><item>Front camera</item><item>Back camera</item></string-array>
