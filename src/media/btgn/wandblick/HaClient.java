@@ -62,6 +62,14 @@ public final class HaClient {
         }
     }
 
+    /** Tells Home Assistant about a new app version or name; the sensors stay as they are. */
+    public static int updateRegistration(String base, String webhook, JSONObject device) throws IOException {
+        Answer answer = send(base, webhook, "update_registration", device);
+        if (answer.code == 410 || answer.code == 200 && answer.body.trim().isEmpty()) return NOT_REGISTERED;
+        if (answer.code / 100 != 2) throw new IOException("Home Assistant antwortet mit " + answer.code);
+        return OK;
+    }
+
     public static int registerSensor(String base, String webhook, JSONObject sensor) throws IOException {
         Answer answer = send(base, webhook, "register_sensor", sensor);
         // Unknown webhooks are answered with an empty 200.

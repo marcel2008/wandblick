@@ -95,7 +95,7 @@ public class SettingsActivity extends PreferenceActivity {
                 findPreference("ha_status").setSummary(!Prefs.flag(c, "ha_on") ? "Ausgeschaltet"
                         : HaReporter.base(c).isEmpty() ? "Adresse fehlt"
                         : Prefs.text(c, "ha_token").isEmpty() ? "Zugriffstoken fehlt"
-                        : HaReporter.status);
+                        : HaReporter.status + (HaCommands.status.isEmpty() ? "" : "\n" + HaCommands.status));
                 handler.postDelayed(this, 1000);
             }
         };

@@ -56,6 +56,17 @@ final class HaReporter {
         return Prefs.flag(c, "ha_on") && !Prefs.text(c, "ha_token").isEmpty() && !base(c).isEmpty();
     }
 
+    private static String settings(Context c) {
+        return base(c) + "\n" + Prefs.text(c, "ha_token") + "\n" + Prefs.text(c, "ha_name");
+    }
+
+    /** True if the stored webhook belongs to the current settings and this app version. */
+    static boolean registered(Context c) {
+        return !Prefs.text(c, "ha_webhook").isEmpty()
+                && String.valueOf(settings(c).hashCode()).equals(Prefs.text(c, "ha_registered_for"))
+                && Updater.installedName(c).equals(Prefs.text(c, "ha_app_version"));
+    }
+
     void stop() {
         thread.quitSafely();
     }
@@ -72,7 +83,7 @@ final class HaReporter {
         final String base = base(context);
         final String token = Prefs.text(context, "ha_token");
         final String name = Prefs.text(context, "ha_name");
-        final String wanted = base + "\n" + token + "\n" + name;
+        final String wanted = settings(context);
         if (wanted.equals(refused)) {
             status = "Fehler: Das Zugriffstoken wurde abgelehnt. Bitte ein neues eintragen";
             return;
@@ -134,13 +145,21 @@ final class HaReporter {
         String webhook = Prefs.text(context, "ha_webhook");
         int result = HaClient.NOT_REGISTERED;
         if (!webhook.isEmpty() && registeredFor.equals(Prefs.text(context, "ha_registered_for"))) {
-            result = HaClient.update(base, webhook, plain(sensors));
+            result = HaClient.OK;
+            if (!registered(context)) {
+                result = HaClient.updateRegistration(base, webhook, update(name));
+                if (result == HaClient.OK) {
+                    Prefs.raw(context).edit().putString("ha_app_version", Updater.installedName(context)).apply();
+                }
+            }
+            if (result == HaClient.OK) result = HaClient.update(base, webhook, plain(sensors));
         }
         if (result == HaClient.OK) return;
         if (result == HaClient.NOT_REGISTERED) {
             webhook = HaClient.register(base, token, device(name));
             Prefs.raw(context).edit().putString("ha_webhook", webhook)
-                    .putString("ha_registered_for", registeredFor).apply();
+                    .putString("ha_registered_for", registeredFor)
+                    .putString("ha_app_version", Updater.installedName(context)).apply();
         }
         for (int i = 0; i < sensors.length(); i++) {
             if (HaClient.registerSensor(base, webhook, sensors.getJSONObject(i)) != HaClient.OK) {
@@ -155,17 +174,22 @@ final class HaReporter {
             id = UUID.randomUUID().toString();
             Prefs.raw(context).edit().putString("ha_device_id", id).apply();
         }
-        return new JSONObject()
+        return update(name)
                 .put("device_id", id)
                 .put("app_id", "media.btgn.wandblick")
                 .put("app_name", "Wandblick")
+                .put("os_name", "Android")
+                .put("supports_encryption", false);
+    }
+
+    private JSONObject update(String name) throws JSONException {
+        return new JSONObject()
+                .put("app_data", new JSONObject().put("push_websocket_channel", true))
                 .put("app_version", Updater.installedName(context))
                 .put("device_name", name.isEmpty() ? "Wandblick" : name)
                 .put("manufacturer", Build.MANUFACTURER)
                 .put("model", Build.MODEL)
-                .put("os_name", "Android")
-                .put("os_version", Build.VERSION.RELEASE)
-                .put("supports_encryption", false);
+                .put("os_version", Build.VERSION.RELEASE);
     }
 
     private JSONArray sensors(Boolean motion, boolean display) throws JSONException {

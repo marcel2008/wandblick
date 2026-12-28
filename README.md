@@ -43,6 +43,38 @@ actions:
 mode: single
 ```
 
+### Befehle ans Tablet
+
+Über die Aktion `notify.mobile_app_wandblick` (der letzte Teil ist der Name des Geräts):
+
+| `message` | `data` | Wirkung |
+|---|---|---|
+| `command_screen_on` | | Display einschalten |
+| `command_screen_off` | | Display ausschalten. Bewegung schaltet es wieder ein |
+| `command_brightness` | `command: 40` | Helligkeit in Prozent, 0 = Systemeinstellung. Bleibt gespeichert |
+| `command_webview` | `command: /lovelace/kamera` | Seite öffnen: Pfad auf dem Server der Startseite oder ganze Adresse, leer = Startseite |
+| `TTS` | `tts_text: Es hat geklingelt` | Text vorlesen |
+| anderer Text | | Kurz auf dem Display einblenden |
+
+```yaml
+actions:
+  - action: notify.mobile_app_wandblick
+    data:
+      message: command_screen_on
+  - action: notify.mobile_app_wandblick
+    data:
+      message: command_webview
+      data:
+        command: /lovelace/kamera
+  - action: notify.mobile_app_wandblick
+    data:
+      message: TTS
+      data:
+        tts_text: Es hat geklingelt
+```
+
+Ist das Tablet nicht verbunden, meldet Home Assistant einen Fehler; Befehle werden nicht nachgeholt.
+
 ## Bauen
 
 Benötigt JDK, zip, python3 und das Android SDK (`ANDROID_HOME`):
@@ -82,10 +114,11 @@ Aufheben: Einstellungen > Einrichtung > Display abschalten.
 | `MotionDetector` | Bildvergleich (reines Java, Test in `test/`) |
 | `Updater`, `UpdateInfo` | Updates suchen, prüfen und installieren |
 | `HaReporter`, `HaClient` | Sensoren an Home Assistant melden (Test in `test/HaTest.java`) |
+| `HaCommands`, `HaSocket` | Befehle von Home Assistant empfangen und ausführen |
 | `SettingsActivity`, `res/xml/page_*.xml` | Einstellungen und Standardwerte |
 
 `targetSdkVersion` ist 35. Seit Android 14 darf der Kamera-Dienst nur starten, während die App sichtbar ist. Deshalb startet `MainActivity` ihn, nicht der `BootReceiver`.
 
 ## Entwickler
 
-Marcel ([marcel2008](https://github.com/marcel2008))
+Marcel Bütgenbach ([marcel2008](https://github.com/marcel2008))

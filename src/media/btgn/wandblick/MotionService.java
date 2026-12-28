@@ -56,6 +56,7 @@ public class MotionService extends Service {
     private boolean wasQuiet;
     private boolean cameraForeground;
     private HaReporter reporter;
+    private HaCommands commands;
     private long motionUntil;
 
     // Camera thread only
@@ -132,6 +133,7 @@ public class MotionService extends Service {
             updateCamera(quiet);
             cameraHandler.post(stallCheck);
             report();
+            commands.sync();
             main.postDelayed(this, 5000);
         }
     };
@@ -171,6 +173,7 @@ public class MotionService extends Service {
         cpuLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wandblick:motion");
         cpuLock.acquire();
         reporter = new HaReporter(this);
+        commands = new HaCommands(this);
         cameraThread = new HandlerThread("camera");
         cameraThread.start();
         cameraHandler = new Handler(cameraThread.getLooper());
@@ -236,6 +239,7 @@ public class MotionService extends Service {
         });
         cameraThread.quitSafely();
         reporter.stop();
+        commands.stop();
         if (cpuLock.isHeld()) cpuLock.release();
         super.onDestroy();
     }
@@ -376,7 +380,7 @@ public class MotionService extends Service {
     }
 
     @SuppressWarnings("WakelockTimeout")
-    private void wake() {
+    void wake() {
         PowerManager.WakeLock screenLock = power.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK
                 | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "wandblick:wake");
         screenLock.acquire(3000);
@@ -390,6 +394,13 @@ public class MotionService extends Service {
         } catch (RuntimeException e) {
             Log.w(TAG, "Activity start failed", e);
         }
+    }
+
+    void switchOff() {
+        if (!power.isInteractive()) return;
+        MainActivity activity = MainActivity.instance;
+        if (activity != null) activity.screenOff();
+        else if (AdminReceiver.isActive(this)) AdminReceiver.manager(this).lockNow();
     }
 
     private Notification buildNotification() {

@@ -372,7 +372,7 @@ public class MainActivity extends Activity {
         hideBars();
     }
 
-    private void applyBrightness() {
+    void applyBrightness() {
         WindowManager.LayoutParams attrs = getWindow().getAttributes();
         int percent = Prefs.number(this, "brightness", 0, 100);
         if (covered) attrs.screenBrightness = 0f;
@@ -494,7 +494,23 @@ public class MainActivity extends Activity {
         motionValue.setText(String.format(Locale.GERMANY, "Bewegung %.1f %% (Auslöser ab %.1f %%)", score, threshold));
     }
 
-    private void screenOff() {
+    /** @param address full address, path on the server of the start page, or empty for the start page */
+    void openPage(String address) {
+        noteActivity();
+        if (address.isEmpty()) {
+            loadStart();
+            return;
+        }
+        String url = address.startsWith("/") ? HaClient.base(Prefs.startUrl(this)) + address : Prefs.normalizeUrl(address);
+        if (!url.matches("(?i)https?://.*") || !Prefs.hostAllowed(this, url)) {
+            toast("Diese Seite ist nicht freigegeben");
+            return;
+        }
+        handler.removeCallbacks(retry);
+        web.loadUrl(url);
+    }
+
+    void screenOff() {
         if ("off".equals(Prefs.text(this, "off_mode")) && AdminReceiver.isActive(this)) {
             // Restart the timer so that switching on does not immediately switch off again.
             noteActivity();
