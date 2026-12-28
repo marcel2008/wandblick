@@ -6,4 +6,5 @@
     <Preference android:key="setup_battery" android:title="Akku-Optimierung" />
     <Preference android:key="setup_appinfo" android:title="App-Info öffnen" android:summary="Falls Android eine Berechtigung sperrt: dort oben rechts im Menü „Eingeschränkte Einstellungen zulassen“ wählen" />
     <Preference android:key="setup_crash" android:title="Letzter Absturzbericht" />
+    <Preference android:key="setup_about" android:title="Über Wandblick" />
 </PreferenceScreen>

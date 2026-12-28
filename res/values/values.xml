@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wandblick</string>
+    <string name="developer">Marcel (marcel2008)</string>
+    <string name="project_url">https://github.com/marcel2008/wandblick</string>
     <string name="settings_title">Wandblick – Einstellungen</string>
     <color name="brand">#0F766E</color>
     <color name="brand_dark">#134E4A</color>

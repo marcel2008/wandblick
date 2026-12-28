@@ -43,3 +43,7 @@ Aufheben: Einstellungen > Einrichtung > Display abschalten.
 | `SettingsActivity`, `res/xml/page_*.xml` | Einstellungen und Standardwerte |
 
 `targetSdkVersion` ist 35. Seit Android 14 darf der Kamera-Dienst nur starten, während die App sichtbar ist. Deshalb startet `MainActivity` ihn, nicht der `BootReceiver`.
+
+## Entwickler
+
+Marcel ([marcel2008](https://github.com/marcel2008))

@@ -180,6 +180,8 @@ public class SettingsActivity extends PreferenceActivity {
                     ? "✓ Erlaubt" : "Fehlt. Nötig für den automatischen Start nach dem Einschalten");
             findPreference("setup_battery").setSummary(ignoresBattery(c)
                     ? "✓ Ausgenommen" : "Aktiv. Android könnte die Bewegungserkennung beenden");
+            findPreference("setup_about").setSummary("Version " + Updater.installedName(c)
+                    + "\nEntwickelt von " + getString(R.string.developer));
             String crash = Prefs.text(c, "crash_text");
             findPreference("setup_crash").setSummary(crash.isEmpty() ? "Keiner" : crash.split("\n")[0]);
         }
@@ -242,7 +244,7 @@ public class SettingsActivity extends PreferenceActivity {
 
         private void setupClicks() {
             for (String key : new String[]{"setup_camera", "setup_admin", "setup_overlay", "setup_battery",
-                    "setup_appinfo", "setup_crash"}) {
+                    "setup_appinfo", "setup_crash", "setup_about"}) {
                 findPreference(key).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference item) {
@@ -286,6 +288,9 @@ public class SettingsActivity extends PreferenceActivity {
                 case "setup_battery":
                     open(ignoresBattery(c) ? new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                             : new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, self));
+                    break;
+                case "setup_about":
+                    open(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.project_url))));
                     break;
                 case "setup_appinfo":
                     open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, self));
