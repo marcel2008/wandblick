@@ -2,7 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory android:title="Menü">
         <EditTextPreference android:key="pin" android:title="PIN für das Menü" android:inputType="numberPassword" android:singleLine="true" android:summary="Leer = keine PIN" />
-        <ListPreference android:key="menu_corner" android:title="Ecke für das Menü" android:entries="@array/corner_names" android:entryValues="@array/corner_values" android:defaultValue="br" />
+        <ListPreference android:key="menu_corner" android:title="Ecke für das Menü" android:summary="Diese Ecke 5-mal innerhalb von 3 Sekunden antippen, um das Menü zu öffnen. Alternativ 5-mal schnell „Zurück“ drücken" android:entries="@array/corner_names" android:entryValues="@array/corner_values" android:defaultValue="br" />
     </PreferenceCategory>
     <PreferenceCategory android:title="Start">
         <CheckBoxPreference android:key="autostart" android:title="Nach dem Einschalten starten" android:summary="Braucht „Über anderen Apps einblenden“ oder die Startbildschirm-Funktion" android:defaultValue="true" />

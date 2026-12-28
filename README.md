@@ -2,6 +2,10 @@
 
 Kiosk-Browser für Android-Tablets (ab Android 6) mit Bewegungserkennung über die Kamera. Reines Java, keine externen Bibliotheken.
 
+## Menü öffnen
+
+Die eingestellte Ecke (ab Werk unten rechts) 5-mal innerhalb von 3 Sekunden antippen. Alternativ 5-mal schnell „Zurück“ drücken oder die Benachrichtigung „Wandblick läuft“ antippen. Die Ecke lässt sich unter Einstellungen > Kiosk-Modus ändern.
+
 ## Bauen
 
 Benötigt JDK, zip, python3 und das Android SDK (`ANDROID_HOME`):
