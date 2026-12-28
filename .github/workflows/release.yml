@@ -1,0 +1,63 @@
+name: Release
+
+# Every push to main with a new versionName becomes a release that the tablets pick up.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip if this version is already released
+        id: version
+        run: |
+          VERSION=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install build tools
+        if: steps.version.outputs.new == 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q default-jdk zip aapt zipalign apksigner dalvik-exchange android-sdk-platform-23
+
+      - name: Test
+        if: steps.version.outputs.new == 'true'
+        run: |
+          mkdir -p build/test
+          javac -d build/test src/media/btgn/wandblick/{MotionDetector,QuietHours}.java test/LogicTest.java
+          java -cp build/test LogicTest
+
+      - name: Build and sign
+        if: steps.version.outputs.new == 'true'
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          mkdir -p signing
+          printf '%s' "$SIGNING_KEY" | base64 -d > signing/wandblick.jks
+          printf '%s' "$SIGNING_PASSWORD" > signing/password.txt
+          ./build.sh "$(printf '%s' "$NOTES" | sed '/^Co-Authored-By:/d')"
+          rm -rf signing
+
+      - name: Publish
+        if: steps.version.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "v$VERSION" dist/update/* --title "Wandblick $VERSION" --generate-notes --target "$GITHUB_SHA"

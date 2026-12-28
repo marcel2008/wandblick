@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="Automatisch abschalten">
+        <EditTextPreference android:key="off_seconds" android:title="Display aus nach (Sekunden)" android:inputType="number" android:defaultValue="60" android:summary="0 = nie. Berührung und Bewegung starten die Zeit neu" />
+        <ListPreference android:key="off_mode" android:title="Art der Abschaltung" android:entries="@array/off_mode_names" android:entryValues="@array/off_mode_values" android:defaultValue="off" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Nachtruhe">
+        <CheckBoxPreference android:key="quiet_on" android:title="Nachtruhe" android:summary="Display bleibt aus, Bewegung weckt nicht" android:defaultValue="false" />
+        <EditTextPreference android:key="quiet_from" android:title="Beginn" android:singleLine="true" android:inputType="time" android:defaultValue="23:00" android:dependency="quiet_on" />
+        <EditTextPreference android:key="quiet_to" android:title="Ende" android:singleLine="true" android:inputType="time" android:defaultValue="06:00" android:dependency="quiet_on" />
+        <CheckBoxPreference android:key="quiet_wake" android:title="Am Ende Display einschalten" android:defaultValue="true" android:dependency="quiet_on" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Anzeige">
+        <CheckBoxPreference android:key="fullscreen" android:title="Vollbild" android:summary="Status- und Navigationsleiste ausblenden" android:defaultValue="true" />
+        <EditTextPreference android:key="brightness" android:title="Helligkeit in Prozent" android:inputType="number" android:defaultValue="0" android:summary="0 = Systemeinstellung" />
+        <ListPreference android:key="orientation" android:title="Ausrichtung" android:entries="@array/orientation_names" android:entryValues="@array/orientation_values" android:defaultValue="auto" />
+    </PreferenceCategory>
+</PreferenceScreen>

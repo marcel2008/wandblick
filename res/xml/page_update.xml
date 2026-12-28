@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <EditTextPreference android:key="update_url" android:defaultValue="https://github.com/marcel2008/wandblick/releases/latest/download/" android:title="Update-Adresse" android:inputType="textUri" android:singleLine="true" android:summary="Ordner, in dem version.json und die APK liegen" />
+    <CheckBoxPreference android:key="update_auto" android:title="Automatisch nach Updates suchen" android:summary="Alle sechs Stunden" android:defaultValue="true" />
+    <Preference android:key="update_permission" android:title="Updates installieren" />
+    <Preference android:key="update_check" android:title="Jetzt nach Updates suchen" />
+</PreferenceScreen>

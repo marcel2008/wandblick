@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="Adresse">
+        <EditTextPreference android:key="start_url" android:title="Startadresse" android:inputType="textUri" android:singleLine="true" android:summary="Zum Beispiel http://192.168.1.10:8123" />
+        <EditTextPreference android:key="allowed_hosts" android:title="Erlaubte Webseiten" android:inputType="textUri" android:singleLine="true" android:summary="Domains mit Komma getrennt, leer = alle erlaubt" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Zugang">
+        <EditTextPreference android:key="auth_user" android:title="HTTP-Benutzername" android:singleLine="true" android:inputType="textNoSuggestions" android:summary="Nur bei Browser-Passwortabfrage (Basic Auth)" />
+        <EditTextPreference android:key="auth_pass" android:title="HTTP-Passwort" android:singleLine="true" android:inputType="textPassword" android:summary="Wird nur an die Startadresse gesendet" />
+        <CheckBoxPreference android:key="ignore_ssl" android:title="Zertifikatsfehler der Startadresse ignorieren" android:summary="Nur für selbst signierte Zertifikate im eigenen Netz" android:defaultValue="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Darstellung">
+        <EditTextPreference android:key="text_zoom" android:title="Textgröße in Prozent" android:inputType="number" android:defaultValue="100" />
+        <EditTextPreference android:key="page_scale" android:title="Seitenzoom in Prozent" android:inputType="number" android:defaultValue="0" android:summary="0 = automatisch" />
+        <CheckBoxPreference android:key="pinch_zoom" android:title="Zoomen mit zwei Fingern" android:defaultValue="false" />
+        <CheckBoxPreference android:key="desktop_mode" android:title="Desktop-Ansicht anfordern" android:defaultValue="false" />
+        <EditTextPreference android:key="user_agent" android:title="Eigener User-Agent" android:singleLine="true" android:summary="Leer = Standard" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Inhalte">
+        <CheckBoxPreference android:key="autoplay" android:title="Medien automatisch abspielen" android:defaultValue="true" />
+        <CheckBoxPreference android:key="web_mic" android:title="Mikrofon für die Startadresse" android:summary="Funktioniert nur über https" android:defaultValue="false" />
+        <CheckBoxPreference android:key="web_cam" android:title="Kamera für die Startadresse" android:summary="Kann nicht gleichzeitig mit der Bewegungserkennung laufen" android:defaultValue="false" />
+        <EditTextPreference android:key="inject_css" android:title="Eigenes CSS" android:inputType="textMultiLine|textNoSuggestions" android:summary="Wird nach dem Laden eingefügt" />
+        <EditTextPreference android:key="inject_js" android:title="Eigenes JavaScript" android:inputType="textMultiLine|textNoSuggestions" android:summary="Wird nach dem Laden ausgeführt" />
+    </PreferenceCategory>
+</PreferenceScreen>

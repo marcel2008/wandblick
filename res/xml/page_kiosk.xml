@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="Menü">
+        <EditTextPreference android:key="pin" android:title="PIN für das Menü" android:inputType="numberPassword" android:singleLine="true" android:summary="Leer = keine PIN" />
+        <ListPreference android:key="menu_corner" android:title="Ecke für das Menü" android:entries="@array/corner_names" android:entryValues="@array/corner_values" android:defaultValue="br" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Start">
+        <CheckBoxPreference android:key="autostart" android:title="Nach dem Einschalten starten" android:summary="Braucht „Über anderen Apps einblenden“ oder die Startbildschirm-Funktion" android:defaultValue="true" />
+        <CheckBoxPreference android:key="home_app" android:title="Als Startbildschirm anbieten" android:summary="Danach die Home-Taste drücken und Wandblick wählen" android:defaultValue="false" />
+        <CheckBoxPreference android:key="crash_restart" android:title="Nach Absturz neu starten" android:defaultValue="true" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Sperren">
+        <CheckBoxPreference android:key="lock_task" android:title="App anheften" android:summary="Erschwert das Verlassen der App" android:defaultValue="false" />
+        <CheckBoxPreference android:key="block_back" android:title="Zurück-Taste sperren" android:defaultValue="false" />
+        <CheckBoxPreference android:key="block_volume" android:title="Lautstärketasten sperren" android:defaultValue="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <CheckBoxPreference android:key="motion_on" android:title="Bewegungserkennung" android:summary="Schaltet das Display bei Bewegung ein. Die Bilder werden nur im Speicher verglichen, nie gespeichert oder gesendet" android:defaultValue="true" />
+    <ListPreference android:key="motion_level" android:title="Empfindlichkeit" android:entries="@array/level_names" android:entryValues="@array/level_values" android:defaultValue="3" android:dependency="motion_on" />
+    <ListPreference android:key="motion_camera" android:title="Kamera" android:entries="@array/camera_names" android:entryValues="@array/camera_values" android:defaultValue="front" android:dependency="motion_on" />
+    <EditTextPreference android:key="motion_fps" android:title="Prüfungen pro Sekunde" android:inputType="number" android:defaultValue="4" android:summary="1 bis 10. Weniger spart Strom" android:dependency="motion_on" />
+    <CheckBoxPreference android:key="motion_debug" android:title="Messwert einblenden" android:summary="Zeigt oben links den aktuellen Wert zum Einstellen der Empfindlichkeit" android:defaultValue="false" android:dependency="motion_on" />
+</PreferenceScreen>
