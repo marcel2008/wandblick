@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         if (code == REQUEST_PERMISSIONS && Prefs.flag(this, "motion_on") && !has(android.Manifest.permission.CAMERA)) {
-            toast("Ohne Kamera schaltet Bewegung das Display nicht ein. Erlauben unter Einstellungen > Einrichtung");
+            toast(getString(R.string.camera_denied));
         }
     }
 
@@ -458,18 +458,18 @@ public class MainActivity extends Activity {
     private void showUpdateHint() {
         UpdateInfo update = Updater.available;
         updateHint.setVisibility(update == null ? View.GONE : View.VISIBLE);
-        if (update != null) updateHint.setText("Update " + update.versionName + " verfügbar – antippen");
+        if (update != null) updateHint.setText(getString(R.string.update_hint, update.versionName));
     }
 
     private void installUpdate() {
         if (!Updater.mayInstall(this)) {
-            toast("Bitte zuerst unter „Updates“ das Installieren erlauben");
+            toast(getString(R.string.update_allow_first));
             openSettings();
             return;
         }
         // Android's confirmation belongs to another app and would be blocked while pinned.
         releaseLockTask();
-        toast("Update wird geladen …");
+        toast(getString(R.string.update_loading));
         Updater.install(this, Updater.available);
     }
 
@@ -491,7 +491,7 @@ public class MainActivity extends Activity {
     void showMotionValue(float score, float threshold, boolean motion) {
         motionValue.setVisibility(View.VISIBLE);
         motionValue.setTextColor(motion ? 0xFFFBBF24 : Color.WHITE);
-        motionValue.setText(String.format(Locale.GERMANY, "Bewegung %.1f %% (Auslöser ab %.1f %%)", score, threshold));
+        motionValue.setText(getString(R.string.motion_value, score, threshold));
     }
 
     /** @param address full address, path on the server of the start page, or empty for the start page */
@@ -503,7 +503,7 @@ public class MainActivity extends Activity {
         }
         String url = address.startsWith("/") ? HaClient.base(Prefs.startUrl(this)) + address : Prefs.normalizeUrl(address);
         if (!url.matches("(?i)https?://.*") || !Prefs.hostAllowed(this, url)) {
-            toast("Diese Seite ist nicht freigegeben");
+            toast(getString(R.string.page_blocked));
             return;
         }
         handler.removeCallbacks(retry);
@@ -538,7 +538,7 @@ public class MainActivity extends Activity {
     }
 
     private void updateClock() {
-        String time = new SimpleDateFormat("HH:mm", Locale.GERMANY).format(new Date());
+        String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
         if (time.contentEquals(cover.getText())) return;
         cover.setText(time);
         // Move the clock every minute to protect the panel.
@@ -639,14 +639,14 @@ public class MainActivity extends Activity {
         FrameLayout box = new FrameLayout(this);
         box.setPadding(dp(24), dp(8), dp(24), 0);
         box.addView(input);
-        menu = new AlertDialog.Builder(this).setTitle("PIN eingeben").setView(box)
-                .setNegativeButton("Abbrechen", null)
-                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+        menu = new AlertDialog.Builder(this).setTitle(R.string.pin_title).setView(box)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         menu = null;
                         if (pin.equals(input.getText().toString().trim())) showMenu();
-                        else toast("Falsche PIN");
+                        else toast(getString(R.string.pin_wrong));
                     }
                 }).create();
         menu.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
@@ -657,9 +657,10 @@ public class MainActivity extends Activity {
     private void showMenu() {
         final boolean update = Updater.available != null;
         List<String> items = new ArrayList<>();
-        if (update) items.add("Update " + Updater.available.versionName + " installieren");
-        Collections.addAll(items, "Startseite laden", "Seite neu laden", "Display jetzt ausschalten",
-                "Einstellungen", "Cache leeren", "Android-Einstellungen", "App beenden");
+        if (update) items.add(getString(R.string.menu_update, Updater.available.versionName));
+        Collections.addAll(items, getString(R.string.menu_start), getString(R.string.menu_reload),
+                getString(R.string.menu_display_off), getString(R.string.menu_settings),
+                getString(R.string.menu_clear_cache), getString(R.string.menu_android), getString(R.string.menu_exit));
         menu = new AlertDialog.Builder(this).setTitle("Wandblick")
                 .setItems(items.toArray(new String[0]), new DialogInterface.OnClickListener() {
                     @Override
@@ -670,7 +671,7 @@ public class MainActivity extends Activity {
                         else if (Updater.available != null) installUpdate();
                     }
                 })
-                .setNegativeButton("Schließen", null).show();
+                .setNegativeButton(R.string.close, null).show();
         closeMenuLater(menu);
     }
 
@@ -693,7 +694,7 @@ public class MainActivity extends Activity {
             case 4:
                 web.clearCache(true);
                 web.reload();
-                toast("Cache geleert");
+                toast(getString(R.string.cache_cleared));
                 break;
             case 5:
                 releaseLockTask();
@@ -725,7 +726,7 @@ public class MainActivity extends Activity {
         lastReload = SystemClock.elapsedRealtime();
         handler.removeCallbacks(retry);
         if (loadedStartUrl.isEmpty()) {
-            showMessage("Noch keine Startadresse eingetragen.\n\nTippe fünfmal schnell in die Menü-Ecke (Standard: unten rechts), um die Einstellungen zu öffnen.");
+            showMessage(getString(R.string.no_start_address));
             return;
         }
         web.loadUrl(loadedStartUrl);
@@ -746,7 +747,7 @@ public class MainActivity extends Activity {
     private void onPageError(String reason) {
         pageFailed = true;
         int seconds = Prefs.number(this, "retry_seconds", 3, 3600);
-        showMessage("Die Seite ist nicht erreichbar.\n" + reason + "\n\nNeuer Versuch alle " + seconds + " Sekunden.");
+        showMessage(getString(R.string.page_error, reason, seconds));
         handler.removeCallbacks(retry);
         handler.postDelayed(retry, seconds * 1000L);
     }
@@ -797,7 +798,7 @@ public class MainActivity extends Activity {
         private boolean block(String url) {
             if (!url.matches("(?i)(https?|about|blob|data|javascript):.*")) return true;
             if (!url.matches("(?i)https?:.*") || Prefs.hostAllowed(MainActivity.this, url)) return false;
-            toast("Diese Seite ist nicht freigegeben");
+            toast(getString(R.string.page_blocked));
             return true;
         }
 
@@ -841,7 +842,7 @@ public class MainActivity extends Activity {
                 return;
             }
             ssl.cancel();
-            if (own) onPageError("Das Sicherheitszertifikat ist ungültig.");
+            if (own) onPageError(getString(R.string.bad_certificate));
         }
 
         @Override

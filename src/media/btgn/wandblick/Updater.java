@@ -62,11 +62,11 @@ final class Updater {
         final Context c = context.getApplicationContext();
         final String address = Prefs.normalizeUrl(Prefs.text(c, "update_url"));
         if (address.isEmpty()) {
-            callback.onResult(null, "Keine Update-Adresse eingetragen");
+            callback.onResult(null, c.getString(R.string.update_no_address));
             return;
         }
         if (busy) {
-            callback.onResult(null, "Es läuft bereits eine Prüfung");
+            callback.onResult(null, c.getString(R.string.update_busy));
             return;
         }
         busy = true;
@@ -79,7 +79,7 @@ final class Updater {
                     found = UpdateInfo.fetch(address);
                 } catch (Exception e) {
                     Log.w(TAG, "Update check failed", e);
-                    error = String.valueOf(e.getMessage());
+                    error = Texts.error(c, e);
                 }
                 final UpdateInfo update = found != null && found.versionCode > installedCode(c) ? found : null;
                 final String message = error;
@@ -125,7 +125,7 @@ final class Updater {
                     commit(c, file);
                 } catch (Exception e) {
                     Log.w(TAG, "Update failed", e);
-                    error = "Update fehlgeschlagen: " + e.getMessage();
+                    error = c.getString(R.string.update_failed, Texts.error(c, e));
                 } finally {
                     file.delete();
                 }
@@ -192,8 +192,8 @@ final class Updater {
                 }
             } else if (status != PackageInstaller.STATUS_SUCCESS
                     && status != PackageInstaller.STATUS_FAILURE_ABORTED) {
-                Toast.makeText(c, "Update nicht installiert: "
-                        + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE), Toast.LENGTH_LONG).show();
+                Toast.makeText(c, c.getString(R.string.update_not_installed,
+                        intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)), Toast.LENGTH_LONG).show();
             }
         }
     }

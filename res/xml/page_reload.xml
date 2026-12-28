@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <EditTextPreference android:key="reload_idle" android:title="Nach Inaktivität zur Startseite (Sekunden)" android:inputType="number" android:defaultValue="0" android:summary="0 = aus" />
-    <EditTextPreference android:key="reload_interval" android:title="Regelmäßig neu laden (Minuten)" android:inputType="number" android:defaultValue="0" android:summary="0 = aus" />
-    <EditTextPreference android:key="retry_seconds" android:title="Neuer Versuch bei Fehler (Sekunden)" android:inputType="number" android:defaultValue="10" />
-    <CheckBoxPreference android:key="reload_network" android:title="Neu laden, wenn das Netzwerk zurück ist" android:defaultValue="true" />
-    <CheckBoxPreference android:key="reload_wake" android:title="Neu laden beim Einschalten des Displays" android:defaultValue="false" />
-    <CheckBoxPreference android:key="clear_cache" android:title="Cache bei jedem App-Start leeren" android:defaultValue="false" />
+    <EditTextPreference android:key="reload_idle" android:title="@string/pref_reload_idle" android:inputType="number" android:defaultValue="0" android:summary="@string/pref_reload_idle_hint" />
+    <EditTextPreference android:key="reload_interval" android:title="@string/pref_reload_interval" android:inputType="number" android:defaultValue="0" android:summary="@string/pref_reload_interval_hint" />
+    <EditTextPreference android:key="retry_seconds" android:title="@string/pref_retry_seconds" android:inputType="number" android:defaultValue="10" />
+    <CheckBoxPreference android:key="reload_network" android:title="@string/pref_reload_network" android:defaultValue="true" />
+    <CheckBoxPreference android:key="reload_wake" android:title="@string/pref_reload_wake" android:defaultValue="false" />
+    <CheckBoxPreference android:key="clear_cache" android:title="@string/pref_clear_cache" android:defaultValue="false" />
 </PreferenceScreen>

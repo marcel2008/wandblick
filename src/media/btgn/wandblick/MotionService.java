@@ -25,7 +25,6 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Foreground service that keeps watching the camera while the display is off
@@ -41,7 +40,8 @@ public class MotionService extends Service {
 
     private static final long MOTION_HOLD_MS = 30000;
 
-    static volatile String status = "Kamera nicht aktiv";
+    /** Empty = not started yet. */
+    static volatile String status = "";
     /** Set while another app is in use; the service itself may still be needed for Home Assistant. */
     static volatile boolean cameraPaused;
     /** What the camera did while the display was last off; shown in the settings. */
@@ -115,10 +115,8 @@ public class MotionService extends Service {
                 screenOff = true;
             } else if (screenOff) {
                 screenOff = false;
-                offReport = String.format(Locale.GERMANY,
-                        "Bei ausgeschaltetem Display: %d Bilder geprüft, höchster Wert %.1f %% (Auslöser ab %.1f %%), %s",
-                        offFrames, offMaxScore, detector.getThreshold(),
-                        offMotion ? "Bewegung erkannt" : "keine Bewegung erkannt");
+                offReport = getString(offMotion ? R.string.off_report_motion : R.string.off_report_quiet,
+                        offFrames, offMaxScore, detector.getThreshold());
             }
         }
     };
@@ -260,7 +258,7 @@ public class MotionService extends Service {
         try {
             int id = findCamera(facing);
             if (id < 0) {
-                status = "Keine Kamera gefunden";
+                status = getString(R.string.camera_none);
                 return false;
             }
             camera = Camera.open(id);
@@ -295,7 +293,7 @@ public class MotionService extends Service {
                 public void onError(int error, Camera source) {
                     Log.w(TAG, "Camera error " + error);
                     closeCamera();
-                    status = "Kamera wurde unterbrochen, neuer Versuch folgt";
+                    status = getString(R.string.camera_interrupted);
                     cameraHandler.postDelayed(cameraSync, CAMERA_RETRY_MS);
                 }
             });
@@ -303,12 +301,12 @@ public class MotionService extends Service {
             lastFrame = SystemClock.elapsedRealtime();
             camera.startPreview();
             openFacing = facing;
-            status = "Kamera aktiv (" + size.width + " × " + size.height + ")";
+            status = getString(R.string.camera_active, size.width, size.height);
             return true;
         } catch (Exception e) {
             Log.w(TAG, "Camera not available", e);
             closeCamera();
-            status = "Kamera nicht verfügbar: " + e.getMessage();
+            status = getString(R.string.camera_error, e.getMessage());
             return false;
         }
     }
@@ -329,7 +327,7 @@ public class MotionService extends Service {
             texture = null;
         }
         openFacing = null;
-        status = "Kamera nicht aktiv";
+        status = getString(R.string.camera_inactive);
     }
 
     private static int findCamera(String facing) {
@@ -413,15 +411,15 @@ public class MotionService extends Service {
             try {
                 NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                 NotificationManager.class.getMethod("createNotificationChannel", NotificationChannel.class)
-                        .invoke(manager, new NotificationChannel(CHANNEL, "Kiosk-Betrieb", 2));
+                        .invoke(manager, new NotificationChannel(CHANNEL, getString(R.string.notification_channel), 2));
                 Notification.Builder.class.getMethod("setChannelId", String.class).invoke(builder, CHANNEL);
             } catch (Exception e) {
                 Log.w(TAG, "Notification channel failed", e);
             }
         }
         return builder.setSmallIcon(R.drawable.ic_note)
-                .setContentTitle("Wandblick läuft")
-                .setContentText("Antippen für das Menü")
+                .setContentTitle(getString(R.string.notification_title))
+                .setContentText(getString(R.string.notification_text))
                 .setContentIntent(pending)
                 .setOngoing(true)
                 .build();

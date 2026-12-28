@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <Preference android:key="setup_camera" android:title="Kamera" />
-    <Preference android:key="setup_admin" android:title="Display abschalten" />
-    <Preference android:key="setup_overlay" android:title="Über anderen Apps einblenden" />
-    <Preference android:key="setup_battery" android:title="Akku-Optimierung" />
-    <Preference android:key="setup_appinfo" android:title="App-Info öffnen" android:summary="Falls Android eine Berechtigung sperrt: dort oben rechts im Menü „Eingeschränkte Einstellungen zulassen“ wählen" />
-    <Preference android:key="setup_crash" android:title="Letzter Absturzbericht" />
-    <Preference android:key="setup_about" android:title="Über Wandblick" />
+    <Preference android:key="setup_camera" android:title="@string/pref_setup_camera" />
+    <Preference android:key="setup_admin" android:title="@string/pref_setup_admin" />
+    <Preference android:key="setup_overlay" android:title="@string/pref_setup_overlay" />
+    <Preference android:key="setup_battery" android:title="@string/pref_setup_battery" />
+    <Preference android:key="setup_appinfo" android:title="@string/pref_setup_appinfo" android:summary="@string/pref_setup_appinfo_hint" />
+    <Preference android:key="setup_crash" android:title="@string/pref_setup_crash" />
+    <Preference android:key="setup_about" android:title="@string/pref_setup_about" />
 </PreferenceScreen>

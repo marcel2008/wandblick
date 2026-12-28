@@ -47,7 +47,7 @@ public final class UpdateInfo {
         try {
             return new UpdateInfo(new JSONObject(out.toString("UTF-8")), source);
         } catch (JSONException e) {
-            throw new IOException("version.json ist ungültig");
+            throw new Problem(Problem.Kind.BAD_VERSION_FILE);
         }
     }
 
@@ -62,7 +62,7 @@ public final class UpdateInfo {
         }
         if (!actual.equals(sha256)) {
             target.delete();
-            throw new IOException("Prüfsumme der Datei stimmt nicht");
+            throw new Problem(Problem.Kind.BAD_CHECKSUM);
         }
     }
 
@@ -74,14 +74,14 @@ public final class UpdateInfo {
         connection.setRequestProperty("Cache-Control", "no-cache");
         try {
             int code = connection.getResponseCode();
-            if (code != 200) throw new IOException("Server antwortet mit " + code);
+            if (code != 200) throw new Problem(Problem.Kind.HTTP_STATUS, String.valueOf(code));
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             InputStream in = connection.getInputStream();
             byte[] buffer = new byte[16384];
             int total = 0;
             for (int n; (n = in.read(buffer)) > 0; ) {
                 total += n;
-                if (total > limit) throw new IOException("Datei ist zu groß");
+                if (total > limit) throw new Problem(Problem.Kind.TOO_LARGE);
                 digest.update(buffer, 0, n);
                 out.write(buffer, 0, n);
             }

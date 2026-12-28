@@ -25,9 +25,9 @@ public final class HaClient {
     private static final int MAX_ANSWER = 256 * 1024;
 
     /** Home Assistant refused the token. Repeating this could get the tablet banned. */
-    public static final class TokenException extends IOException {
+    public static final class TokenException extends Problem {
         TokenException() {
-            super("Das Zugriffstoken wurde abgelehnt");
+            super(Kind.TOKEN);
         }
     }
 
@@ -53,12 +53,12 @@ public final class HaClient {
     public static String register(String base, String token, JSONObject device) throws IOException {
         Answer answer = post(base + "/api/mobile_app/registrations", token, device.toString());
         if (answer.code == 401 || answer.code == 403) throw new TokenException();
-        if (answer.code == 404) throw new IOException("Unter dieser Adresse antwortet kein Home Assistant mit „mobile_app“");
-        if (answer.code / 100 != 2) throw new IOException("Home Assistant antwortet mit " + answer.code);
+        if (answer.code == 404) throw new Problem(Problem.Kind.NO_HOME_ASSISTANT);
+        if (answer.code / 100 != 2) throw new Problem(Problem.Kind.HTTP_STATUS, String.valueOf(answer.code));
         try {
             return new JSONObject(answer.body).getString("webhook_id");
         } catch (JSONException e) {
-            throw new IOException("Unerwartete Antwort von Home Assistant");
+            throw new Problem(Problem.Kind.BAD_ANSWER);
         }
     }
 
@@ -66,7 +66,7 @@ public final class HaClient {
     public static int updateRegistration(String base, String webhook, JSONObject device) throws IOException {
         Answer answer = send(base, webhook, "update_registration", device);
         if (answer.code == 410 || answer.code == 200 && answer.body.trim().isEmpty()) return NOT_REGISTERED;
-        if (answer.code / 100 != 2) throw new IOException("Home Assistant antwortet mit " + answer.code);
+        if (answer.code / 100 != 2) throw new Problem(Problem.Kind.HTTP_STATUS, String.valueOf(answer.code));
         return OK;
     }
 
@@ -74,14 +74,14 @@ public final class HaClient {
         Answer answer = send(base, webhook, "register_sensor", sensor);
         // Unknown webhooks are answered with an empty 200.
         if (answer.code == 410 || answer.body.trim().isEmpty()) return NOT_REGISTERED;
-        if (answer.code / 100 != 2) throw new IOException("Home Assistant antwortet mit " + answer.code);
+        if (answer.code / 100 != 2) throw new Problem(Problem.Kind.HTTP_STATUS, String.valueOf(answer.code));
         return OK;
     }
 
     public static int update(String base, String webhook, JSONArray sensors) throws IOException {
         Answer answer = send(base, webhook, "update_sensor_states", sensors);
         if (answer.code == 410 || answer.code == 200 && answer.body.trim().isEmpty()) return NOT_REGISTERED;
-        if (answer.code / 100 != 2) throw new IOException("Home Assistant antwortet mit " + answer.code);
+        if (answer.code / 100 != 2) throw new Problem(Problem.Kind.HTTP_STATUS, String.valueOf(answer.code));
         try {
             JSONObject results = new JSONObject(answer.body);
             for (int i = 0; i < sensors.length(); i++) {
@@ -90,7 +90,7 @@ public final class HaClient {
             }
             return OK;
         } catch (JSONException e) {
-            throw new IOException("Unerwartete Antwort von Home Assistant");
+            throw new Problem(Problem.Kind.BAD_ANSWER);
         }
     }
 
@@ -124,7 +124,7 @@ public final class HaClient {
                 byte[] buffer = new byte[8192];
                 for (int n; (n = in.read(buffer)) > 0; ) {
                     text.write(buffer, 0, n);
-                    if (text.size() > MAX_ANSWER) throw new IOException("Antwort ist zu groß");
+                    if (text.size() > MAX_ANSWER) throw new Problem(Problem.Kind.TOO_LARGE);
                 }
             }
             answer.body = text.toString("UTF-8");

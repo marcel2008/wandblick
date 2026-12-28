@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wandblick</string>
-    <string name="developer">Marcel Bütgenbach</string>
-    <string name="project_url">https://github.com/marcel2008/wandblick</string>
-    <string name="settings_title">Wandblick – Einstellungen</string>
+    <string name="app_name" translatable="false">Wandblick</string>
+    <string name="developer" translatable="false">Marcel Bütgenbach</string>
+    <string name="project_url" translatable="false">https://github.com/marcel2008/wandblick</string>
     <color name="brand">#0F766E</color>
     <color name="brand_dark">#134E4A</color>
     <style name="KioskTheme" parent="android:Theme.Material.Light.NoActionBar">
@@ -16,14 +15,9 @@
         <item name="android:colorPrimaryDark">@color/brand_dark</item>
         <item name="android:colorAccent">@color/brand</item>
     </style>
-    <string-array name="off_mode_names"><item>Display ganz ausschalten</item><item>Schwarzes Bild, gedimmt</item><item>Uhr, gedimmt</item></string-array>
     <string-array name="off_mode_values"><item>off</item><item>black</item><item>clock</item></string-array>
-    <string-array name="orientation_names"><item>Automatisch</item><item>Querformat</item><item>Hochformat</item></string-array>
     <string-array name="orientation_values"><item>auto</item><item>land</item><item>port</item></string-array>
-    <string-array name="level_names"><item>Sehr gering</item><item>Gering</item><item>Mittel</item><item>Hoch</item><item>Sehr hoch</item></string-array>
     <string-array name="level_values"><item>1</item><item>2</item><item>3</item><item>4</item><item>5</item></string-array>
-    <string-array name="camera_names"><item>Frontkamera</item><item>Rückkamera</item></string-array>
     <string-array name="camera_values"><item>front</item><item>back</item></string-array>
-    <string-array name="corner_names"><item>Oben links</item><item>Oben rechts</item><item>Unten links</item><item>Unten rechts</item></string-array>
     <string-array name="corner_values"><item>tl</item><item>tr</item><item>bl</item><item>br</item></string-array>
 </resources>

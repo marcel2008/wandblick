@@ -27,7 +27,8 @@ final class HaReporter {
     private static final long HEARTBEAT_MS = 5 * 60000L;
     private static final long RETRY_MS = 30000;
 
-    static volatile String status = "Noch nicht verbunden";
+    /** Empty = not tried yet. */
+    static volatile String status = "";
 
     private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -85,7 +86,7 @@ final class HaReporter {
         final String name = Prefs.text(context, "ha_name");
         final String wanted = settings(context);
         if (wanted.equals(refused)) {
-            status = "Fehler: Das Zugriffstoken wurde abgelehnt. Bitte ein neues eintragen";
+            status = context.getString(R.string.ha_token_refused);
             return;
         }
         long now = SystemClock.elapsedRealtime();
@@ -116,11 +117,11 @@ final class HaReporter {
                 } catch (Exception e) {
                     Log.w(TAG, "Home Assistant: " + e.getClass().getSimpleName());
                     tokenRefused = e instanceof HaClient.TokenException;
-                    error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    error = Texts.error(context, e);
                 }
-                String time = new SimpleDateFormat("HH:mm:ss", Locale.GERMANY).format(new Date());
-                status = error == null ? "✓ Verbunden mit " + base + "\nZuletzt gesendet: " + time
-                        : "Fehler um " + time + ": " + error;
+                String time = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
+                status = error == null ? context.getString(R.string.ha_connected, base, time)
+                        : context.getString(R.string.ha_error, time, error);
                 final boolean ok = error == null, stopTrying = tokenRefused;
                 main.post(new Runnable() {
                     @Override
@@ -163,7 +164,7 @@ final class HaReporter {
         }
         for (int i = 0; i < sensors.length(); i++) {
             if (HaClient.registerSensor(base, webhook, sensors.getJSONObject(i)) != HaClient.OK) {
-                throw new java.io.IOException("Sensoren wurden nicht angenommen");
+                throw new Problem(Problem.Kind.SENSORS_REFUSED);
             }
         }
     }
@@ -203,17 +204,17 @@ final class HaReporter {
             charging = state == BatteryManager.BATTERY_STATUS_CHARGING || state == BatteryManager.BATTERY_STATUS_FULL;
         }
         return new JSONArray()
-                .put(sensor("sensor", "battery_level", "Akkustand", "battery", "mdi:battery", level)
+                .put(sensor("sensor", "battery_level", R.string.sensor_battery, "battery", "mdi:battery", level)
                         .put("unit_of_measurement", "%").put("state_class", "measurement"))
-                .put(sensor("binary_sensor", "charging", "Lädt", "battery_charging", "mdi:power-plug", charging))
-                .put(sensor("binary_sensor", "motion", "Bewegung", "motion", "mdi:motion-sensor",
+                .put(sensor("binary_sensor", "charging", R.string.sensor_charging, "battery_charging", "mdi:power-plug", charging))
+                .put(sensor("binary_sensor", "motion", R.string.sensor_motion, "motion", "mdi:motion-sensor",
                         motion == null ? JSONObject.NULL : motion))
-                .put(sensor("binary_sensor", "display", "Display", null, "mdi:tablet", display));
+                .put(sensor("binary_sensor", "display", R.string.sensor_display, null, "mdi:tablet", display));
     }
 
-    private static JSONObject sensor(String type, String id, String name, String deviceClass, String icon,
+    private JSONObject sensor(String type, String id, int name, String deviceClass, String icon,
                                      Object state) throws JSONException {
-        JSONObject sensor = new JSONObject().put("type", type).put("unique_id", id).put("name", name)
+        JSONObject sensor = new JSONObject().put("type", type).put("unique_id", id).put("name", context.getString(name))
                 .put("icon", icon).put("state", state);
         if (deviceClass != null) sensor.put("device_class", deviceClass);
         return sensor;

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <PreferenceCategory android:title="Menü">
-        <EditTextPreference android:key="pin" android:title="PIN für das Menü" android:inputType="numberPassword" android:singleLine="true" android:summary="Leer = keine PIN" />
-        <ListPreference android:key="menu_corner" android:title="Ecke für das Menü" android:summary="Diese Ecke 5-mal innerhalb von 3 Sekunden antippen, um das Menü zu öffnen. Alternativ 5-mal schnell „Zurück“ drücken" android:entries="@array/corner_names" android:entryValues="@array/corner_values" android:defaultValue="br" />
+    <PreferenceCategory android:title="@string/group_kiosk1">
+        <EditTextPreference android:key="pin" android:title="@string/pref_pin" android:inputType="numberPassword" android:singleLine="true" android:summary="@string/pref_pin_hint" />
+        <ListPreference android:key="menu_corner" android:title="@string/pref_menu_corner" android:summary="@string/pref_menu_corner_hint" android:entries="@array/corner_names" android:entryValues="@array/corner_values" android:defaultValue="br" />
     </PreferenceCategory>
-    <PreferenceCategory android:title="Start">
-        <CheckBoxPreference android:key="autostart" android:title="Nach dem Einschalten starten" android:summary="Braucht „Über anderen Apps einblenden“ oder die Startbildschirm-Funktion" android:defaultValue="true" />
-        <CheckBoxPreference android:key="home_app" android:title="Als Startbildschirm anbieten" android:summary="Danach die Home-Taste drücken und Wandblick wählen" android:defaultValue="false" />
-        <CheckBoxPreference android:key="crash_restart" android:title="Nach Absturz neu starten" android:defaultValue="true" />
+    <PreferenceCategory android:title="@string/group_kiosk2">
+        <CheckBoxPreference android:key="autostart" android:title="@string/pref_autostart" android:summary="@string/pref_autostart_hint" android:defaultValue="true" />
+        <CheckBoxPreference android:key="home_app" android:title="@string/pref_home_app" android:summary="@string/pref_home_app_hint" android:defaultValue="false" />
+        <CheckBoxPreference android:key="crash_restart" android:title="@string/pref_crash_restart" android:defaultValue="true" />
     </PreferenceCategory>
-    <PreferenceCategory android:title="Sperren">
-        <CheckBoxPreference android:key="lock_task" android:title="App anheften" android:summary="Erschwert das Verlassen der App" android:defaultValue="false" />
-        <CheckBoxPreference android:key="block_back" android:title="Zurück-Taste sperren" android:defaultValue="false" />
-        <CheckBoxPreference android:key="block_volume" android:title="Lautstärketasten sperren" android:defaultValue="false" />
+    <PreferenceCategory android:title="@string/group_kiosk3">
+        <CheckBoxPreference android:key="lock_task" android:title="@string/pref_lock_task" android:summary="@string/pref_lock_task_hint" android:defaultValue="false" />
+        <CheckBoxPreference android:key="block_back" android:title="@string/pref_block_back" android:defaultValue="false" />
+        <CheckBoxPreference android:key="block_volume" android:title="@string/pref_block_volume" android:defaultValue="false" />
     </PreferenceCategory>
 </PreferenceScreen>

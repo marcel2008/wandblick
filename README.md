@@ -1,124 +1,103 @@
 # Wandblick
 
-Kiosk-Browser für Android-Tablets (ab Android 6) mit Bewegungserkennung über die Kamera. Reines Java, keine externen Bibliotheken.
+**English** · [Deutsch](README.de.md)
 
-## Menü öffnen
+Free kiosk browser for wall-mounted Android tablets (Android 6 and later), made mainly for Home Assistant. The display switches off when nobody is there and back on when something moves in front of the camera.
 
-Die eingestellte Ecke (ab Werk unten rechts) 5-mal innerhalb von 3 Sekunden antippen. Alternativ 5-mal schnell „Zurück“ drücken oder die Benachrichtigung „Wandblick läuft“ antippen. Die Ecke lässt sich unter Einstellungen > Kiosk-Modus ändern.
+- Full-screen browser with automatic reload, PIN and autostart
+- Display on and off by motion detection, quiet hours, clock
+- Home Assistant without MQTT: battery, charging, motion and display as sensors, plus commands to the tablet
+- Updates straight from this repository
+- No ads, no tracking, no external libraries: [privacy](PRIVACY.md)
+
+**Status:** hobby project, tried on only a few devices so far. Please report problems under [Issues](https://github.com/marcel2008/wandblick/issues) with your tablet model and Android version. Do not post access tokens or private addresses.
+
+## Install
+
+1. Download the APK from the [latest release](https://github.com/marcel2008/wandblick/releases/latest) on the tablet and open it.
+2. Android asks for permission to install apps from this source. Play Protect may warn because the app does not come from the Play Store.
+3. On first start, enter the start address under “Website” and grant the permissions under “Setup”.
+
+If Wandblick cannot be uninstalled later: first deactivate the device admin under Setup > Switch off the display.
+
+## Open the menu
+
+Tap the chosen corner (bottom right by default) 5 times within 3 seconds. Or press Back 5 times quickly, or tap the notification “Wandblick is running”. You can change the corner under Settings > Kiosk mode.
 
 ## Home Assistant
 
-Wandblick meldet sich direkt bei Home Assistant an, ohne MQTT und ohne Zusatz-Integration (genutzt wird das eingebaute `mobile_app`).
+Wandblick registers directly with Home Assistant, without MQTT or an extra integration (it uses the built-in `mobile_app`).
 
-1. In Home Assistant auf den eigenen Namen tippen, dann Sicherheit > Langlebige Zugriffstoken > Token erstellen. Am einfachsten direkt auf dem Tablet, dann lässt es sich kopieren.
-2. In Wandblick unter Einstellungen > Home Assistant einschalten und das Token einfügen. Die Adresse ist nur nötig, wenn die Startseite nicht Home Assistant ist.
-3. Unter Einrichtung die Akku-Optimierung ausnehmen, sonst kann Android das Senden im Akkubetrieb anhalten.
+1. In Home Assistant, tap your name, then Security > Long-lived access tokens > Create token. This is easiest on the tablet itself, so that you can copy it.
+2. In Wandblick, switch on Settings > Home Assistant and paste the token. The address is only needed if your start page is not Home Assistant.
+3. Exempt the app from battery optimisation under Setup, otherwise Android may stop reporting while on battery.
 
-Danach gibt es ein Gerät „Wandblick“ mit Akkustand, Lädt, Bewegung und Display. Änderungen kommen nach wenigen Sekunden an, ein Lebenszeichen alle fünf Minuten. Bewegung ist unbekannt, solange die Kamera nicht läuft (z. B. in der Nachtruhe).
+You then get a device “Wandblick” with battery level, charging, motion and display. Changes arrive within a few seconds, with a sign of life every five minutes. The sensor names follow the language of the tablet. Motion is unknown while the camera is not running, for example during quiet hours.
 
-Steckdose zum Laden schalten (30 bis 80 %). Meldet sich das Tablet 20 Minuten nicht, geht sie zur Sicherheit an:
+Switch a plug for charging (30 to 80 %). If the tablet is silent for 20 minutes, the plug is switched on to be safe:
 
 ```yaml
-alias: Wandtablet laden
+alias: Charge wall tablet
 triggers:
   - trigger: state
-    entity_id: sensor.wandblick_akkustand
+    entity_id: sensor.wandblick_battery_level
   - trigger: time_pattern
     minutes: "/5"
 actions:
   - variables:
-      akku: "{{ states('sensor.wandblick_akkustand') | int(0) }}"
-      still: "{{ now() - states.sensor.wandblick_akkustand.last_reported > timedelta(minutes=20) }}"
+      level: "{{ states('sensor.wandblick_battery_level') | int(0) }}"
+      silent: "{{ now() - states.sensor.wandblick_battery_level.last_reported > timedelta(minutes=20) }}"
   - choose:
-      - conditions: "{{ still or akku < 30 }}"
+      - conditions: "{{ silent or level < 30 }}"
         sequence:
           - action: switch.turn_on
             target:
-              entity_id: switch.steckdose_tablet
-      - conditions: "{{ akku > 80 }}"
+              entity_id: switch.tablet_plug
+      - conditions: "{{ level > 80 }}"
         sequence:
           - action: switch.turn_off
             target:
-              entity_id: switch.steckdose_tablet
+              entity_id: switch.tablet_plug
 mode: single
 ```
 
-### Befehle ans Tablet
+### Commands to the tablet
 
-Über die Aktion `notify.mobile_app_wandblick` (der letzte Teil ist der Name des Geräts):
+Use the action `notify.mobile_app_wandblick` (the last part is the device name):
 
-| `message` | `data` | Wirkung |
+| `message` | `data` | Effect |
 |---|---|---|
-| `command_screen_on` | | Display einschalten |
-| `command_screen_off` | | Display ausschalten. Bewegung schaltet es wieder ein |
-| `command_brightness` | `command: 40` | Helligkeit in Prozent, 0 = Systemeinstellung. Bleibt gespeichert |
-| `command_webview` | `command: /lovelace/kamera` | Seite öffnen: Pfad auf dem Server der Startseite oder ganze Adresse, leer = Startseite |
-| `TTS` | `tts_text: Es hat geklingelt` | Text vorlesen |
-| anderer Text | | Kurz auf dem Display einblenden |
+| `command_screen_on` | | Switch the display on |
+| `command_screen_off` | | Switch the display off. Motion switches it on again |
+| `command_brightness` | `command: 40` | Brightness in percent, 0 = system setting. Is kept |
+| `command_webview` | `command: /lovelace/camera` | Open a page: path on the server of the start page or full address, empty = start page |
+| `TTS` | `tts_text: Someone is at the door` | Read a text aloud |
+| any other text | | Show briefly on the display |
 
 ```yaml
 actions:
   - action: notify.mobile_app_wandblick
     data:
-      message: command_screen_on
-  - action: notify.mobile_app_wandblick
-    data:
       message: command_webview
       data:
-        command: /lovelace/kamera
-  - action: notify.mobile_app_wandblick
-    data:
-      message: TTS
-      data:
-        tts_text: Es hat geklingelt
+        command: /lovelace/camera
 ```
 
-Ist das Tablet nicht verbunden, meldet Home Assistant einen Fehler; Befehle werden nicht nachgeholt.
+If the tablet is not connected, Home Assistant reports an error; commands are not repeated later.
 
-## Bauen
+## Build
 
-Benötigt JDK, zip, python3 und das Android SDK (`ANDROID_HOME`):
+Needs a JDK, zip, python3 and the Android SDK (`ANDROID_HOME`), plus your own signing key in `signing/wandblick.jks` with its password in `signing/password.txt`:
 
     sdkmanager "platforms;android-35" "build-tools;35.0.0"
     ./build.sh
 
-Ergebnis: `dist/Wandblick-<Version>.apk`. Für ein Update `versionCode` und `versionName` in `AndroidManifest.xml` erhöhen.
+An APK signed with your own key cannot update an installed official version. If you publish your own version, change the package name and the default update address in `res/xml/page_update.xml`.
 
-**Den Ordner `signing/` sichern und nicht veröffentlichen** (er steht in `.gitignore`). Nur mit demselben Schlüssel lassen sich Updates über die installierte App installieren.
+More for developers (release process, code structure, updates without confirmation): [README.de.md](README.de.md#bauen).
 
-## Update veröffentlichen
+## Licence and developer
 
-`versionCode` und `versionName` in `AndroidManifest.xml` erhöhen und auf `main` pushen. GitHub baut, signiert und veröffentlicht die Version. Die Tablets prüfen alle sechs Stunden.
+Developed by Marcel Bütgenbach ([marcel2008](https://github.com/marcel2008)). Free software under the [GPL-3.0](LICENSE), without any warranty.
 
-Einmalig nötig: das Repository muss öffentlich sein und zwei Secrets haben (Settings > Secrets and variables > Actions):
-
-| Secret | Inhalt |
-|---|---|
-| `SIGNING_KEY` | Ausgabe von `base64 -i signing/wandblick.jks` |
-| `SIGNING_PASSWORD` | Inhalt von `signing/password.txt` |
-
-## Updates ganz ohne Nachfrage
-
-Dafür muss die App Geräteinhaber sein. Auf dem Tablet dürfen dabei keine Konten eingerichtet sein:
-
-    adb shell dpm set-device-owner media.btgn.wandblick/.AdminReceiver
-
-Aufheben: Einstellungen > Einrichtung > Display abschalten.
-
-## Aufbau
-
-| Datei | Aufgabe |
-|---|---|
-| `MainActivity` | Browser, Display-Zeit, Menü, Kiosk-Funktionen |
-| `MotionService` | Vordergrunddienst: Kamera, Aufwecken, Ende der Nachtruhe |
-| `MotionDetector` | Bildvergleich (reines Java, Test in `test/`) |
-| `Updater`, `UpdateInfo` | Updates suchen, prüfen und installieren |
-| `HaReporter`, `HaClient` | Sensoren an Home Assistant melden (Test in `test/HaTest.java`) |
-| `HaCommands`, `HaSocket` | Befehle von Home Assistant empfangen und ausführen |
-| `SettingsActivity`, `res/xml/page_*.xml` | Einstellungen und Standardwerte |
-
-`targetSdkVersion` ist 35. Seit Android 14 darf der Kamera-Dienst nur starten, während die App sichtbar ist. Deshalb startet `MainActivity` ihn, nicht der `BootReceiver`.
-
-## Entwickler
-
-Marcel Bütgenbach ([marcel2008](https://github.com/marcel2008))
+Wandblick is an independent project and is not affiliated with Fully Kiosk Browser, Home Assistant or Google.

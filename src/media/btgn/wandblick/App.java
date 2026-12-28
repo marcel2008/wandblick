@@ -49,7 +49,7 @@ public class App extends Application {
     private void handleCrash(Throwable error) {
         long now = System.currentTimeMillis();
         long last = Prefs.raw(this).getLong("crash_time", 0);
-        String when = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.GERMANY).format(new Date(now));
+        String when = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault()).format(new Date(now));
         // commit(): the process is about to die.
         Prefs.raw(this).edit()
                 .putLong("crash_time", now)

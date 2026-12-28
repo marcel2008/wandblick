@@ -89,7 +89,7 @@ final class HaCommands {
                 } catch (Exception e) {
                     if (ended) return;
                     Log.w(TAG, "Home Assistant commands: " + e.getClass().getSimpleName());
-                    status = "Befehle: getrennt (" + e.getMessage() + ")";
+                    status = service.getString(R.string.ha_commands_error, Texts.error(service, e));
                     // Repeating a refused token could get the tablet banned.
                     if (e instanceof HaClient.TokenException) return;
                 }
@@ -105,7 +105,7 @@ final class HaCommands {
         @Override
         public void onReady() {
             wait = 5;
-            if (!ended) status = "Befehle: bereit";
+            if (!ended) status = service.getString(R.string.ha_commands_ready);
         }
 
         @Override
@@ -137,7 +137,7 @@ final class HaCommands {
                 try {
                     percent = (int) Math.round(Double.parseDouble(value));
                 } catch (NumberFormatException e) {
-                    toast("Helligkeit braucht eine Zahl von 0 bis 100");
+                    toast(service.getString(R.string.command_bad_brightness));
                     break;
                 }
                 Prefs.raw(service).edit()
@@ -151,7 +151,7 @@ final class HaCommands {
                 speak(data.optString("tts_text").trim());
                 break;
             default:
-                if (message.startsWith("command_")) toast("Unbekannter Befehl: " + message);
+                if (message.startsWith("command_")) toast(service.getString(R.string.command_unknown, message));
                 else if (!message.isEmpty()) toast(message);
         }
     }
@@ -180,7 +180,7 @@ final class HaCommands {
                             speechReady = true;
                             for (String next : waiting) say(next);
                         } else {
-                            toast("Auf diesem Gerät ist keine Sprachausgabe eingerichtet");
+                            toast(service.getString(R.string.no_speech));
                             speech.shutdown();
                             speech = null;
                         }

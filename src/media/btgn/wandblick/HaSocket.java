@@ -49,18 +49,18 @@ public final class HaSocket implements Closeable {
             send(new JSONObject().put("type", "auth").put("access_token", token));
             JSONObject answer = new JSONObject(read());
             if ("auth_invalid".equals(answer.optString("type"))) throw new HaClient.TokenException();
-            if (!"auth_ok".equals(answer.optString("type"))) throw new IOException("Anmeldung fehlgeschlagen");
+            if (!"auth_ok".equals(answer.optString("type"))) throw new Problem(Problem.Kind.LOGIN_FAILED);
             send(new JSONObject().put("id", 1).put("type", "mobile_app/push_notification_channel")
                     .put("webhook_id", webhook));
             answer = new JSONObject(read());
-            if (!answer.optBoolean("success")) throw new IOException("Befehle wurden abgelehnt");
+            if (!answer.optBoolean("success")) throw new Problem(Problem.Kind.COMMANDS_REFUSED);
             listener.onReady();
             while (true) {
                 JSONObject event = new JSONObject(read()).optJSONObject("event");
                 if (event != null) listener.onNotification(event);
             }
         } catch (JSONException e) {
-            throw new IOException("Unerwartete Antwort von Home Assistant");
+            throw new Problem(Problem.Kind.BAD_ANSWER);
         } finally {
             close();
         }
@@ -79,7 +79,7 @@ public final class HaSocket implements Closeable {
     }
 
     private void expect(String type) throws IOException, JSONException {
-        if (!type.equals(new JSONObject(read()).optString("type"))) throw new IOException("Unerwartete Antwort");
+        if (!type.equals(new JSONObject(read()).optString("type"))) throw new Problem(Problem.Kind.BAD_ANSWER);
     }
 
     private void connect(URL url) throws IOException {
@@ -87,7 +87,7 @@ public final class HaSocket implements Closeable {
         int port = url.getPort() < 0 ? url.getDefaultPort() : url.getPort();
         Socket plain = new Socket();
         socket = plain;
-        if (closed) throw new IOException("Beendet");
+        if (closed) throw new Problem(Problem.Kind.CLOSED);
         String host = url.getHost();
         // URL keeps the brackets of an IPv6 address.
         String name = host.startsWith("[") ? host.substring(1, host.length() - 1) : host;
@@ -100,7 +100,7 @@ public final class HaSocket implements Closeable {
             ssl.startHandshake();
             // Unlike HttpsURLConnection, a plain SSLSocket does not compare the name in the certificate.
             if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(name, ssl.getSession())) {
-                throw new IOException("Das Zertifikat gehört nicht zu " + name);
+                throw new Problem(Problem.Kind.WRONG_CERTIFICATE, name);
             }
         }
         in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
@@ -111,7 +111,7 @@ public final class HaSocket implements Closeable {
         out.write(request.getBytes("US-ASCII"));
         out.flush();
         String status = line();
-        if (!status.contains(" 101 ")) throw new IOException("Keine WebSocket-Verbindung möglich (" + status + ")");
+        if (!status.contains(" 101 ")) throw new Problem(Problem.Kind.NO_WEBSOCKET, status);
         while (!line().isEmpty()) {
             // Skip the headers.
         }
@@ -127,7 +127,7 @@ public final class HaSocket implements Closeable {
     private String line() throws IOException {
         StringBuilder text = new StringBuilder();
         for (int c; (c = in.readUnsignedByte()) != '\n'; ) {
-            if (text.length() > 8192) throw new IOException("Unerwartete Antwort");
+            if (text.length() > 8192) throw new Problem(Problem.Kind.BAD_ANSWER);
             if (c != '\r') text.append((char) c);
         }
         return text.toString();
@@ -143,11 +143,11 @@ public final class HaSocket implements Closeable {
             if (length == 126) length = in.readUnsignedShort();
             else if (length == 127) length = in.readLong();
             if ((second & 0x80) != 0 || length < 0 || message.size() + length > MAX_MESSAGE) {
-                throw new IOException("Ungültige Nachricht");
+                throw new Problem(Problem.Kind.BAD_ANSWER);
             }
             byte[] data = new byte[(int) length];
             in.readFully(data);
-            if (opcode == 8) throw new IOException("Verbindung wurde beendet");
+            if (opcode == 8) throw new Problem(Problem.Kind.CLOSED);
             if (opcode == 9) write(10, data);
             if (opcode > 2) continue;
             message.write(data, 0, data.length);
@@ -169,7 +169,7 @@ public final class HaSocket implements Closeable {
             frame.write(data.length >> 8);
             frame.write(data.length);
         } else {
-            throw new IOException("Nachricht ist zu groß");
+            throw new Problem(Problem.Kind.TOO_LARGE);
         }
         byte[] mask = new byte[4];
         random.nextBytes(mask);

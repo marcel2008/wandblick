@@ -92,9 +92,10 @@ public class SettingsActivity extends PreferenceActivity {
             public void run() {
                 Context c = getActivity();
                 if (c == null) return;
-                findPreference("ha_status").setSummary(!Prefs.flag(c, "ha_on") ? "Ausgeschaltet"
-                        : HaReporter.base(c).isEmpty() ? "Adresse fehlt"
-                        : Prefs.text(c, "ha_token").isEmpty() ? "Zugriffstoken fehlt"
+                findPreference("ha_status").setSummary(!Prefs.flag(c, "ha_on") ? getString(R.string.ha_off)
+                        : HaReporter.base(c).isEmpty() ? getString(R.string.ha_no_address)
+                        : Prefs.text(c, "ha_token").isEmpty() ? getString(R.string.ha_no_token)
+                        : HaReporter.status.isEmpty() ? getString(R.string.ha_not_connected)
                         : HaReporter.status + (HaCommands.status.isEmpty() ? "" : "\n" + HaCommands.status));
                 handler.postDelayed(this, 1000);
             }
@@ -148,11 +149,11 @@ public class SettingsActivity extends PreferenceActivity {
             String text = String.valueOf(value).trim();
             String key = item.getKey();
             if (("quiet_from".equals(key) || "quiet_to".equals(key)) && QuietHours.parse(text) < 0) {
-                toast("Bitte eine Uhrzeit wie 22:30 eingeben");
+                toast(getString(R.string.bad_time));
                 return false;
             }
             if (("start_url".equals(key) || "update_url".equals(key) || "ha_url".equals(key)) && !text.isEmpty() && Prefs.host(Prefs.normalizeUrl(text)).isEmpty()) {
-                toast("Diese Adresse ist ungültig");
+                toast(getString(R.string.bad_address));
                 return false;
             }
             return true;
@@ -167,7 +168,7 @@ public class SettingsActivity extends PreferenceActivity {
                 Updater.available = null;
                 prefs.edit().remove("update_next").apply();
             } else if (key.startsWith("ha_")) {
-                HaReporter.status = "Verbindung wird aufgebaut …";
+                HaReporter.status = getString(R.string.ha_connecting);
                 MotionService.sync(getActivity());
             } else if (!"update_auto".equals(key)) {
                 MainActivity.settingsChanged = true;
@@ -192,20 +193,21 @@ public class SettingsActivity extends PreferenceActivity {
             Context c = getActivity();
             boolean camera = c.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
             findPreference("setup_camera").setSummary(camera
-                    ? "✓ Erlaubt. " + MotionService.status
+                    ? getString(R.string.setup_camera_ok, MotionService.status.isEmpty()
+                            ? getString(R.string.camera_inactive) : MotionService.status)
                             + (MotionService.offReport.isEmpty() ? "" : "\n" + MotionService.offReport)
-                    : "Fehlt. Für die Bewegungserkennung antippen und erlauben");
+                    : getString(R.string.setup_camera_missing));
             findPreference("setup_admin").setSummary(AdminReceiver.isActive(c)
-                    ? "✓ Aktiv. Antippen zum Deaktivieren (nötig vor dem Deinstallieren)"
-                    : "Fehlt. Ohne Geräteadministrator wird das Bild nur schwarz und gedimmt");
+                    ? getString(R.string.setup_admin_ok)
+                    : getString(R.string.setup_admin_missing));
             findPreference("setup_overlay").setSummary(Settings.canDrawOverlays(c)
-                    ? "✓ Erlaubt" : "Fehlt. Nötig für den automatischen Start nach dem Einschalten");
+                    ? getString(R.string.setup_overlay_ok) : getString(R.string.setup_overlay_missing));
             findPreference("setup_battery").setSummary(ignoresBattery(c)
-                    ? "✓ Ausgenommen" : "Aktiv. Android könnte die Bewegungserkennung beenden");
-            findPreference("setup_about").setSummary("Version " + Updater.installedName(c)
-                    + "\nEntwickelt von " + getString(R.string.developer));
+                    ? getString(R.string.setup_battery_ok) : getString(R.string.setup_battery_missing));
+            findPreference("setup_about").setSummary(getString(R.string.about_text,
+                    Updater.installedName(c), getString(R.string.developer)));
             String crash = Prefs.text(c, "crash_text");
-            findPreference("setup_crash").setSummary(crash.isEmpty() ? "Keiner" : crash.split("\n")[0]);
+            findPreference("setup_crash").setSummary(crash.isEmpty() ? getString(R.string.crash_none) : crash.split("\n")[0]);
         }
 
         private static boolean ignoresBattery(Context c) {
@@ -214,11 +216,11 @@ public class SettingsActivity extends PreferenceActivity {
 
         private void refreshUpdate() {
             Context c = getActivity();
-            findPreference("update_check").setSummary("Installiert: Version " + Updater.installedName(c));
+            findPreference("update_check").setSummary(getString(R.string.update_installed, Updater.installedName(c)));
             findPreference("update_permission").setSummary(Updater.isSilent(c)
-                    ? "✓ Ohne Nachfrage (Geräteinhaber)"
-                    : Updater.mayInstall(c) ? "✓ Erlaubt. Android fragt vor jedem Update einmal nach"
-                    : "Fehlt. Antippen und für Wandblick erlauben");
+                    ? getString(R.string.update_silent)
+                    : Updater.mayInstall(c) ? getString(R.string.update_allowed)
+                    : getString(R.string.update_missing));
         }
 
         private void updateClicks() {
@@ -235,14 +237,14 @@ public class SettingsActivity extends PreferenceActivity {
             findPreference("update_check").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
                 public boolean onPreferenceClick(final Preference item) {
-                    item.setSummary("Suche …");
+                    item.setSummary(getString(R.string.update_searching));
                     Updater.check(getActivity(), new Updater.Callback() {
                         @Override
                         public void onResult(UpdateInfo update, String error) {
                             if (!isResumed()) return;
                             refreshUpdate();
-                            if (error != null) item.setSummary("Fehler: " + error);
-                            else if (update == null) toast("Wandblick ist aktuell");
+                            if (error != null) item.setSummary(getString(R.string.update_error, error));
+                            else if (update == null) toast(getString(R.string.update_none));
                             else offerUpdate(update);
                         }
                     });
@@ -252,13 +254,13 @@ public class SettingsActivity extends PreferenceActivity {
         }
 
         private void offerUpdate(final UpdateInfo update) {
-            new AlertDialog.Builder(getActivity()).setTitle("Version " + update.versionName + " ist verfügbar")
-                    .setMessage(update.notes.isEmpty() ? "Jetzt installieren?" : update.notes)
-                    .setNegativeButton("Später", null)
-                    .setPositiveButton("Installieren", new DialogInterface.OnClickListener() {
+            new AlertDialog.Builder(getActivity()).setTitle(getString(R.string.update_title, update.versionName))
+                    .setMessage(update.notes.isEmpty() ? getString(R.string.update_question) : update.notes)
+                    .setNegativeButton(R.string.update_later, null)
+                    .setPositiveButton(R.string.update_install, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
-                            toast("Update wird geladen …");
+                            toast(getString(R.string.update_loading));
                             Updater.install(getActivity(), update);
                         }
                     }).show();
@@ -301,7 +303,7 @@ public class SettingsActivity extends PreferenceActivity {
                         open(new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                                 .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, AdminReceiver.component(c))
                                 .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                                        "Wandblick nutzt dieses Recht nur, um das Display auszuschalten."));
+                                        getString(R.string.admin_explanation)));
                     }
                     break;
                 case "setup_overlay":
@@ -320,18 +322,18 @@ public class SettingsActivity extends PreferenceActivity {
                 default:
                     String crash = Prefs.text(c, "crash_text");
                     if (!crash.isEmpty()) {
-                        new AlertDialog.Builder(c).setTitle("Letzter Absturzbericht").setMessage(crash)
-                                .setPositiveButton("Schließen", null).show();
+                        new AlertDialog.Builder(c).setTitle(R.string.pref_setup_crash).setMessage(crash)
+                                .setPositiveButton(R.string.close, null).show();
                     }
             }
         }
 
         /** Without this, a device owner could only be removed by a factory reset. */
         private void confirmOwnerRelease() {
-            new AlertDialog.Builder(getActivity()).setTitle("Geräteinhaber aufheben?")
-                    .setMessage("Updates brauchen danach wieder eine Bestätigung. Nötig, bevor sich Wandblick deinstallieren lässt.")
-                    .setNegativeButton("Abbrechen", null)
-                    .setPositiveButton("Aufheben", new DialogInterface.OnClickListener() {
+            new AlertDialog.Builder(getActivity()).setTitle(R.string.owner_title)
+                    .setMessage(R.string.owner_text)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.owner_remove, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             Context c = getActivity();
@@ -345,14 +347,14 @@ public class SettingsActivity extends PreferenceActivity {
             try {
                 startActivity(intent);
             } catch (ActivityNotFoundException e) {
-                toast("Diese Einstellung gibt es auf dem Gerät nicht");
+                toast(getString(R.string.setting_missing));
             }
         }
 
         @Override
         public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
             if (results.length > 0 && results[0] != PackageManager.PERMISSION_GRANTED) {
-                toast("Berechtigung fehlt. Sie lässt sich unter „App-Info öffnen“ erteilen");
+                toast(getString(R.string.permission_missing));
             }
             MainActivity.settingsChanged = true;
         }

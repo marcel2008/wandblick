@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <CheckBoxPreference android:key="ha_on" android:title="Mit Home Assistant verbinden" android:summary="Meldet Akkustand, Laden, Bewegung und Display und nimmt Befehle an. Kein MQTT nötig" android:defaultValue="false" />
-    <EditTextPreference android:key="ha_url" android:title="Adresse von Home Assistant" android:inputType="textUri" android:singleLine="true" android:summary="Zum Beispiel http://192.168.1.10:8123. Leer = Adresse der Startseite" android:dependency="ha_on" />
-    <EditTextPreference android:key="ha_token" android:title="Zugriffstoken" android:inputType="textPassword" android:singleLine="true" android:summary="In Home Assistant auf den eigenen Namen tippen, dann Sicherheit > Langlebige Zugriffstoken > Token erstellen" android:dependency="ha_on" />
-    <EditTextPreference android:key="ha_name" android:title="Name des Geräts" android:inputType="textNoSuggestions" android:singleLine="true" android:defaultValue="Wandblick" android:summary="Bei mehreren Tablets jeweils einen eigenen Namen vergeben" android:dependency="ha_on" />
-    <Preference android:key="ha_status" android:title="Verbindung" android:selectable="false" android:dependency="ha_on" />
+    <CheckBoxPreference android:key="ha_on" android:title="@string/pref_ha_on" android:summary="@string/pref_ha_on_hint" android:defaultValue="false" />
+    <EditTextPreference android:key="ha_url" android:title="@string/pref_ha_url" android:inputType="textUri" android:singleLine="true" android:summary="@string/pref_ha_url_hint" android:dependency="ha_on" />
+    <EditTextPreference android:key="ha_token" android:title="@string/pref_ha_token" android:inputType="textPassword" android:singleLine="true" android:summary="In Home Assistant auf den eigenen Namen tippen, dann Sicherheit > Langlebige Zugriffstoken > Token erstellen" android:dependency="ha_on" />
+    <EditTextPreference android:key="ha_name" android:title="@string/pref_ha_name" android:inputType="textNoSuggestions" android:singleLine="true" android:defaultValue="Wandblick" android:summary="@string/pref_ha_name_hint" android:dependency="ha_on" />
+    <Preference android:key="ha_status" android:title="@string/pref_ha_status" android:selectable="false" android:dependency="ha_on" />
 </PreferenceScreen>
