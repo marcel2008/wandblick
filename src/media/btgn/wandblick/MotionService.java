@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.graphics.ImageFormat;
 import android.graphics.SurfaceTexture;
 import android.hardware.Camera;
@@ -49,6 +50,7 @@ public class MotionService extends Service {
     private PowerManager power;
     private PowerManager.WakeLock cpuLock;
     private boolean wasQuiet;
+    private boolean cameraForeground;
 
     // Camera thread only
     private Camera camera;
@@ -120,6 +122,7 @@ public class MotionService extends Service {
             boolean quiet = Prefs.isQuiet(MotionService.this);
             if (wasQuiet && !quiet && Prefs.flag(MotionService.this, "quiet_wake")) wake();
             wasQuiet = quiet;
+            if (!cameraForeground && motionEnabled(MotionService.this) && power.isInteractive()) enterForeground();
             updateCamera(quiet);
             cameraHandler.post(stallCheck);
             main.postDelayed(this, 5000);
@@ -151,7 +154,6 @@ public class MotionService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        startForeground(1, buildNotification());
         power = (PowerManager) getSystemService(POWER_SERVICE);
         cpuLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wandblick:motion");
         cpuLock.acquire();
@@ -162,11 +164,40 @@ public class MotionService extends Service {
         filter.addAction(Intent.ACTION_SCREEN_ON);
         registerReceiver(screenReceiver, filter);
         wasQuiet = Prefs.isQuiet(this);
+        enterForeground();
+    }
+
+    /**
+     * From Android 14 on, the camera type is only allowed with the camera permission and while the app is visible,
+     * e.g. not when Android restarts the service in the background. The tick then tries again later.
+     */
+    private void enterForeground() {
+        Notification notification = buildNotification();
+        cameraForeground = false;
+        try {
+            if (Build.VERSION.SDK_INT < 34) {
+                startForeground(1, notification);
+                cameraForeground = true;
+                return;
+            }
+            if (motionEnabled(this)) {
+                try {
+                    startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA);
+                    cameraForeground = true;
+                    return;
+                } catch (SecurityException e) {
+                    Log.w(TAG, "Camera service not allowed yet", e);
+                }
+            }
+            startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Foreground service not allowed", e);
+        }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForeground(1, buildNotification());
+        enterForeground();
         detector.setLevel(Prefs.number(this, "motion_level", 1, 5));
         facing = Prefs.text(this, "motion_camera");
         frameInterval = 1000 / Prefs.number(this, "motion_fps", 1, 10);

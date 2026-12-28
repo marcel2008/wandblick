@@ -166,7 +166,8 @@ final class Updater {
             }
             // Must stay mutable: Android adds the result to this intent.
             PendingIntent result = PendingIntent.getBroadcast(c, id, new Intent(c, Result.class),
-                    PendingIntent.FLAG_UPDATE_CURRENT);
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                            | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
             session.commit(result.getIntentSender());
         } catch (Exception e) {
             session.abandon();

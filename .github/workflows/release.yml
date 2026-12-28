@@ -1,15 +1,16 @@
 name: Release
 
 # Every push to main with a new versionName becomes a release that the tablets pick up.
+# Other branches are only built.
 on:
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency: release
+concurrency: release-${{ github.ref }}
 
 jobs:
   release:
@@ -24,7 +25,7 @@ jobs:
         run: |
           VERSION=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if gh release view "v$VERSION" >/dev/null 2>&1; then
+          if [ "$GITHUB_REF" = refs/heads/main ] && gh release view "v$VERSION" >/dev/null 2>&1; then
             echo "new=false" >> "$GITHUB_OUTPUT"
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
@@ -33,8 +34,7 @@ jobs:
       - name: Install build tools
         if: steps.version.outputs.new == 'true'
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q default-jdk zip aapt zipalign apksigner dalvik-exchange android-sdk-platform-23
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null || true
 
       - name: Test
         if: steps.version.outputs.new == 'true'
@@ -57,7 +57,7 @@ jobs:
           rm -rf signing
 
       - name: Publish
-        if: steps.version.outputs.new == 'true'
+        if: steps.version.outputs.new == 'true' && github.ref == 'refs/heads/main'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: gh release create "v$VERSION" dist/update/* --title "Wandblick $VERSION" --generate-notes --target "$GITHUB_SHA"

@@ -4,9 +4,9 @@ Kiosk-Browser für Android-Tablets (ab Android 6) mit Bewegungserkennung über d
 
 ## Bauen
 
-Ubuntu/Debian (auch per Docker auf dem Mac):
+Benötigt JDK, zip, python3 und das Android SDK (`ANDROID_HOME`):
 
-    apt install default-jdk zip aapt zipalign apksigner dalvik-exchange android-sdk-platform-23
+    sdkmanager "platforms;android-35" "build-tools;35.0.0"
     ./build.sh
 
 Ergebnis: `dist/Wandblick-<Version>.apk`. Für ein Update `versionCode` und `versionName` in `AndroidManifest.xml` erhöhen.
@@ -42,4 +42,4 @@ Aufheben: Einstellungen > Einrichtung > Display abschalten.
 | `Updater`, `UpdateInfo` | Updates suchen, prüfen und installieren |
 | `SettingsActivity`, `res/xml/page_*.xml` | Einstellungen und Standardwerte |
 
-`targetSdkVersion` bleibt bewusst bei 29: Ab 30 schränkt Android die Kamera bei ausgeschaltetem Display stärker ein.
+`targetSdkVersion` ist 35. Seit Android 14 darf der Kamera-Dienst nur starten, während die App sichtbar ist. Deshalb startet `MainActivity` ihn, nicht der `BootReceiver`.

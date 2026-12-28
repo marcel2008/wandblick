@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
     static final String EXTRA_MENU = "menu";
     private static final String TAG = "Wandblick";
     private static final int REQUEST_FILE = 10;
-    private static final int REQUEST_CAMERA = 11;
+    private static final int REQUEST_PERMISSIONS = 11;
     private static final int TAPS_FOR_MENU = 5;
     private static final long TAP_WINDOW_MS = 3000;
 
@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
     private boolean networkLost;
     private boolean idleReloadDone;
     private boolean settingsShownOnce;
-    private boolean cameraAsked;
+    private boolean permissionsAsked;
     private String defaultUserAgent;
     private String loadedStartUrl = "";
     private long lastActivity;
@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
         showUpdateHint();
         MotionService.sync(this);
         // The dialog belongs to another app and would be blocked while pinned; onResume runs again after it.
-        if (!askForCamera()) updateLockTask();
+        if (!askForPermissions()) updateLockTask();
         handler.removeCallbacks(tick);
         handler.post(tick);
     }
@@ -160,18 +160,31 @@ public class MainActivity extends Activity {
         return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
     }
 
-    /** Motion detection is on by default but does nothing without the camera permission. */
-    private boolean askForCamera() {
-        if (cameraAsked || !Prefs.flag(this, "motion_on") || has(android.Manifest.permission.CAMERA)) return false;
-        cameraAsked = true;
+    /**
+     * Motion detection is on by default but does nothing without the camera permission.
+     * The notification, from Android 13 on, is one way to open the menu.
+     */
+    private boolean askForPermissions() {
+        if (permissionsAsked) return false;
+        permissionsAsked = true;
+        List<String> missing = new ArrayList<>();
+        if (Prefs.flag(this, "motion_on") && !has(android.Manifest.permission.CAMERA)) {
+            missing.add(android.Manifest.permission.CAMERA);
+        }
+        if (Build.VERSION.SDK_INT >= 33 && MotionService.isNeeded(this)
+                && !has(android.Manifest.permission.POST_NOTIFICATIONS) && !Prefs.flag(this, "notification_asked")) {
+            missing.add(android.Manifest.permission.POST_NOTIFICATIONS);
+            Prefs.raw(this).edit().putBoolean("notification_asked", true).apply();
+        }
+        if (missing.isEmpty()) return false;
         releaseLockTask();
-        requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQUEST_CAMERA);
+        requestPermissions(missing.toArray(new String[0]), REQUEST_PERMISSIONS);
         return true;
     }
 
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
-        if (code == REQUEST_CAMERA && !has(android.Manifest.permission.CAMERA)) {
+        if (code == REQUEST_PERMISSIONS && Prefs.flag(this, "motion_on") && !has(android.Manifest.permission.CAMERA)) {
             toast("Ohne Kamera schaltet Bewegung das Display nicht ein. Erlauben unter Einstellungen > Einrichtung");
         }
     }
